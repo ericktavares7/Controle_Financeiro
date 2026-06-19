@@ -58,22 +58,23 @@ export function atualizarDashboard() {
   let rec = 0, des = 0, desSaldo = 0, res = 0, lazer = 0, ajusteSaldo = 0;
 
   function getSaldoCaixinha(caixinha) {
-  const totalGasto =
-    (window.transactions || [])
-      .filter(t =>
-        t.type === 'expense' &&
-        t.paymentMethod === 'goal' &&
-        t.goalPaymentId === caixinha.id
-      )
-      .reduce((acc, t) => acc + (Number(t.val) || 0), 0);
+    const totalGasto =
+      (window.transactions || [])
+        .filter(t =>
+          t.type === 'expense' &&
+          t.paymentMethod === 'goal' &&
+          t.goalPaymentId === caixinha.id
+        )
+        .reduce((acc, t) => acc + (Number(t.val) || 0), 0);
 
-  return (Number(caixinha.val) || 0) - totalGasto;
-}
+    return (Number(caixinha.val) || 0) - totalGasto;
+  }
 
   dadosExibicao.forEach(t => {
     const valor = Number(t.val) || 0;
     const catNorm = String(t.cat || '').toLowerCase().trim();
-    const bloco = t.financialCategory || (CATS_LAZER.includes(catNorm) ? 'lazer' : 'essencial');
+    const bloco = t.financialCategory ||
+      (CATS_LAZER.includes(catNorm) ? 'lazer' : 'essencial');
 
     if (t.type === 'income') {
       rec += valor;
@@ -84,8 +85,8 @@ export function atualizarDashboard() {
       }
       if (bloco === 'lazer') lazer += valor;
     } else if (t.type === 'goal') {
-  res += getSaldoCaixinha(t);
-} else if (t.type === 'adjustment') {
+      res += getSaldoCaixinha(t);
+    } else if (t.type === 'adjustment') {
       ajusteSaldo += valor;
     }
   });
@@ -99,9 +100,12 @@ export function atualizarDashboard() {
     .reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
 
   const desImpactoSaldo = desSaldo + faturasPagas;
-  const ajustePositivo = Math.max(ajusteSaldo, 0);
-  const baseReceitaMetas = rec + ajustePositivo;
-  const saldoReal = ajusteSaldo + rec - desImpactoSaldo - res;
+
+  // Saldo real: receita + ajuste (pode ser + ou -) - despesas de saldo - reserva
+  const saldoReal = rec + ajusteSaldo - desImpactoSaldo - res;
+
+  // Base para metas: só receita real, ajuste não entra no cálculo de metas
+  const baseReceitaMetas = rec;
 
   const mesAnterior = mesFiltro === 0 ? 11 : mesFiltro - 1;
   const anoAnterior = mesFiltro === 0 ? anoFiltro - 1 : anoFiltro;
@@ -129,9 +133,9 @@ export function atualizarDashboard() {
     } else if (t.type === 'expense') {
       if (t.paymentMethod !== 'credit' && t.paymentMethod !== 'goal') desAnt += valor;
       if (bloco === 'lazer') lazerAnt += valor;
-    }else if (t.type === 'goal') {
-  resAnt += getSaldoCaixinha(t);
-}
+    } else if (t.type === 'goal') {
+      resAnt += getSaldoCaixinha(t);
+    }
   });
 
   const desImpactoSaldoAnt = desAnt + faturasPagasAnt;
@@ -157,10 +161,31 @@ export function atualizarDashboard() {
   if (mesSaldo) mesSaldo.textContent = formatBRL(saldoReal);
 
   const headerSaldo = document.getElementById('header-saldo-badge');
+
   if (headerSaldo) {
-    headerSaldo.innerHTML = `<span>◈ Saldo: </span> ${formatBRL(saldoReal)}`;
-    headerSaldo.style.color = saldoReal >= 0 ? '#00FFB2' : '#FF6B35';
+    headerSaldo.innerHTML =
+      `<span>◈ Saldo: </span> ${formatBRL(saldoReal)}
+     <i class="ph ph-pencil-simple"></i>`;
+
+    headerSaldo.style.color =
+      saldoReal >= 0
+        ? '#00FFB2'
+        : '#FF6B35';
+
+    headerSaldo.style.cursor = 'pointer';
+
+    if (!headerSaldo.dataset.listenerAttached) {
+
+      window.abrirModalAjusteSaldo = function () {
+        document
+          .getElementById('modal-ajuste-saldo')
+          ?.classList.add('active');
+      };
+
+      headerSaldo.dataset.listenerAttached = 'true';
+    }
   }
+
 
   atualizarInsightSaldo(select, rec, desImpactoSaldo, res);
   atualizarInsightsTopo({ rec: baseReceitaMetas, desImpactoSaldo, res, lazer });
@@ -264,22 +289,22 @@ function montarSubcategorias(dadosExibicao, blocoAlvo) {
 
     let valorSubcat = Number(t.val) || 0;
 
-if (t.type === 'goal') {
-  const totalGasto =
-    (window.transactions || [])
-      .filter(g =>
-        g.type === 'expense' &&
-        g.paymentMethod === 'goal' &&
-        g.goalPaymentId === t.id
-      )
-      .reduce((acc, g) => acc + (Number(g.val) || 0), 0);
+    if (t.type === 'goal') {
+      const totalGasto =
+        (window.transactions || [])
+          .filter(g =>
+            g.type === 'expense' &&
+            g.paymentMethod === 'goal' &&
+            g.goalPaymentId === t.id
+          )
+          .reduce((acc, g) => acc + (Number(g.val) || 0), 0);
 
-  valorSubcat -= totalGasto;
-}
+      valorSubcat -= totalGasto;
+    }
 
     const cat = t.cat || 'Outros';
     totais[cat] =
-  (totais[cat] || 0) + valorSubcat;
+      (totais[cat] || 0) + valorSubcat;
   });
 
   const itens = Object.entries(totais).sort((a, b) => b[1] - a[1]);
@@ -788,3 +813,60 @@ export function atualizarInsightsTopo(dadosMesAtual = {}) {
   }, 50);
 }
 
+window.iniciarAjusteSaldo = function () {
+
+  const btn =
+    document.getElementById('header-saldo-badge');
+
+  console.log('Botão saldo:', btn);
+
+  if (!btn) return;
+
+  btn.onclick = () => {
+
+    document
+      .getElementById('modal-ajuste-saldo')
+      ?.classList.add('active');
+
+    document.body.classList.add('modal-open');
+
+  };
+};
+
+window.fecharModalAjusteSaldo = function () {
+  document
+    .getElementById('modal-ajuste-saldo')
+    ?.classList.remove('active');
+
+  document.body.classList.remove('modal-open');
+};
+
+window.salvarAjusteSaldo = async function () {
+
+  const valor =
+    document
+      .getElementById('ajuste-saldo-input')
+      ?.value;
+
+  if (!valor) return;
+
+  const saldoReal =
+    Number(
+      valor
+        .replace(/\./g, '')
+        .replace(',', '.')
+    );
+
+  if (Number.isNaN(saldoReal)) {
+    alert('Valor inválido');
+    return;
+  }
+
+  await window.ajustarSaldoAtual?.(saldoReal);
+
+  window.fecharModalAjusteSaldo();
+
+  document.getElementById(
+    'ajuste-saldo-input'
+  ).value = '';
+};

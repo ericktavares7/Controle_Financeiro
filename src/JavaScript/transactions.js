@@ -1214,3 +1214,4 @@ export function iniciarCamposTransacao() {
   if (recurrenceInput) recurrenceInput.value = 'single';
   if (installmentsInput) installmentsInput.value = 2;
 }
+

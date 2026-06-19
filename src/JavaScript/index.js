@@ -454,6 +454,7 @@ window.addEventListener('load', () => {
   iniciarFiltroMes();
   iniciarEscape();
   iniciarSwipeTabsMobile();
+  window.iniciarAjusteSaldo?.();
 });
 
 function iniciarTabs() {

@@ -365,6 +365,30 @@
 
   </div>
 
+  <div id="modal-ajuste-saldo">
+
+    <div class="modal-content">
+
+      <h2>Ajustar saldo atual</h2>
+
+      <input id="ajuste-saldo-input" type="text" placeholder="Ex: 2.500,00">
+
+      <div class="modal-actions">
+
+        <button class="btn-cancelar" onclick="fecharModalAjusteSaldo()">
+          Cancelar
+        </button>
+
+        <button class="btn-salvar" onclick="salvarAjusteSaldo()">
+          Salvar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
   <main id="app" class="dashboard-container">
 
     <header class="dashboard-header">
@@ -419,8 +443,12 @@
             </div>
           </div>
 
-          <div class="status-badge" id="header-saldo-badge">
-            <span>◈ Saldo: </span> R$ 0,00
+          <div id="header-saldo-badge">
+            <i class="ph ph-wallet"></i>
+            <span>Saldo:</span>
+            <strong id="saldo-atual-header">
+              R$ 0,00
+            </strong>
           </div>
 
           <button onclick="logOut()" class="btn-logout">
@@ -659,7 +687,7 @@
               <option value="credit">Cartão de crédito</option>
               <option value="goal">Caixinha</option>
             </select>
-            
+
           </div>
 
           <div class="form-group hidden" id="credit-card-group">
@@ -1175,5 +1203,6 @@
   <div id="toast-container"></div>
 
 </body>
+
 
 </html>
