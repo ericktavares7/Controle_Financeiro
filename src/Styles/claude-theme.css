@@ -681,3 +681,12 @@ body .alert-chip.info, body.light-mode .alert-chip.info, body.light-mode .alert-
 .owed-tag--ok { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
 #owedby-group small, #edit-owedby-group small { color: var(--txt-secundario); font-weight: 400; }
 .receber-card[hidden] { display: none !important; }
+.receber-proj { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+.receber-proj:empty { display: none; }
+.receber-proj > div {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; background: rgba(127,127,127,.08); font-size: 13px;
+}
+.receber-proj span { color: var(--txt-secundario); }
+.receber-proj strong { white-space: nowrap; }
+.receber-proj-ok { color: var(--success) !important; }

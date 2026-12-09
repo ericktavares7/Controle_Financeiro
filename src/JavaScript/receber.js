@@ -63,6 +63,21 @@ export function renderAReceber() {
   const totalEl = document.getElementById('a-receber-total');
   if (totalEl) totalEl.textContent = formatBRL(total);
 
+  // Quanto sobra do mês: hoje (com tudo no cartão) e quando receberem o que é de terceiros
+  const [ano, mes] = (document.getElementById('filtro-mes')?.value || '').split('-').map(Number);
+  const doMes = comPendencia.flatMap(p => p.pendentes).filter(t => {
+    const d = new Date(dataTx(t));
+    return d.getFullYear() === ano && d.getMonth() === mes;
+  }).reduce((a, t) => a + (Number(t.val) || 0), 0);
+  const saldo = Number(window.saldoMesAtual) || 0;
+  const proj = document.getElementById('a-receber-projecao');
+  if (proj) {
+    proj.innerHTML = doMes > 0 ? `
+      <div><span>Sobra do mês hoje (com tudo no cartão)</span><strong>${formatBRL(saldo)}</strong></div>
+      <div><span>Quando receberem ${formatBRL(doMes)} deste mês</span><strong class="receber-proj-ok">${formatBRL(saldo + doMes)}</strong></div>`
+      : '';
+  }
+
   lista.innerHTML = comPendencia.map(p => `
     <div class="receber-pessoa" data-pessoa="${esc(p.nome)}">
       <div class="receber-pessoa-head">
