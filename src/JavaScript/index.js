@@ -216,6 +216,7 @@ function renderCategoriasGrafico(lista) {
   const totais = {};
 
   lista.forEach(t => {
+    if (t.type === 'adjustment') return; // ajuste de saldo não é receita nem despesa
     const cat = t.cat || 'Geral';
 
     if (!totais[cat]) {

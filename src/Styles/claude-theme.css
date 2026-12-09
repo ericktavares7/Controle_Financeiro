@@ -546,3 +546,79 @@ body.light-mode #confirm-secondary {
 }
 .caixinhas-resumo b { color: var(--info, #3B82F6); font-weight: 800; }
 body #tab-transacoes .caixinhas-resumo b { color: var(--info, #3B82F6) !important; }
+
+/* =========================================================
+   CELULAR — cabeçalho compacto (antes ocupava ~40% da tela)
+========================================================= */
+@media (max-width: 768px) {
+  body .dashboard-header {
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px !important;
+  }
+  body .dashboard-header .header-container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
+    grid-template-areas: "brand month out" "saldo caix caix" !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body .dashboard-header .main-nav { display: none !important; }
+  body .dashboard-header .header-actions { display: contents !important; }
+
+  body .dashboard-header .brand-group {
+    grid-area: brand; display: flex !important; flex-direction: row !important;
+    align-items: center !important; gap: 8px !important;
+    padding: 0 !important; margin: 0 !important; min-width: 0;
+  }
+  body .dashboard-header .logo { width: 32px !important; height: 32px !important; flex: none; }
+  body .dashboard-header .logo-img { width: 32px !important; height: 32px !important; }
+  body .dashboard-header .brand-info { min-width: 0; text-align: left !important; }
+  body .dashboard-header .brand-info h1 {
+    font-size: 16px !important; line-height: 1.1; margin: 0 !important;
+    white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+  }
+  body .dashboard-header .brand-info .current-date { display: none !important; }
+
+  body .dashboard-header .month-picker-wrapper { grid-area: month; }
+  body .dashboard-header #header-saldo-badge { grid-area: saldo; }
+  body .dashboard-header #header-caixinhas-badge { grid-area: caix; }
+  body .dashboard-header .btn-logout { grid-area: out; }
+
+  body .dashboard-header .month-bubble,
+  body .dashboard-header #header-saldo-badge,
+  body .dashboard-header #header-caixinhas-badge {
+    min-height: 38px !important; height: 38px !important;
+    padding: 0 12px !important; margin: 0 !important;
+    font-size: 13px !important; white-space: nowrap !important;
+    display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; gap: 6px !important;
+    width: auto !important; max-width: 100% !important; box-sizing: border-box;
+  }
+  body .dashboard-header #header-saldo-badge { justify-content: space-between !important; min-width: 0; }
+  body .dashboard-header #header-caixinhas-badge .caixinhas-label { display: none !important; }
+  body .dashboard-header .btn-logout {
+    width: 38px !important; height: 38px !important; min-height: 38px !important;
+    padding: 0 !important; font-size: 0 !important; border-radius: 999px !important;
+    display: inline-flex !important; align-items: center; justify-content: center; margin: 0 !important;
+  }
+  body .dashboard-header .btn-logout i { font-size: 18px !important; margin: 0 !important; }
+
+  /* espaço para o cabeçalho menor */
+  body .dashboard-container {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 108px) !important;
+  }
+  body #alertDrawer, body #eventsDrawer {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 112px) !important;
+    max-height: calc(100vh - 124px) !important;
+  }
+
+  /* cards de resumo: Receita e Despesas lado a lado, Saldo embaixo */
+  body .top-cards-container {
+    display: grid !important; grid-template-columns: 1fr 1fr !important;
+    flex-direction: initial !important; gap: 10px !important;
+  }
+  body .top-cards-container > .card-valor:nth-child(3) { grid-column: 1 / -1; }
+  body .top-cards-container .card-valor { padding: 14px !important; min-width: 0; }
+  body .top-cards-container .card-valor h2 {
+    font-size: clamp(18px, 5.4vw, 24px) !important; white-space: nowrap;
+  }
+}

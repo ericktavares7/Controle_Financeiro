@@ -103,6 +103,7 @@ export function atualizarDashboard() {
 
   // Saldo real: receita + ajuste (pode ser + ou -) - despesas de saldo - reserva
   const saldoReal = rec + ajusteSaldo - desImpactoSaldo - res;
+  window.saldoMesAtual = saldoReal;
 
   // Base para metas: só receita real, ajuste não entra no cálculo de metas
   const baseReceitaMetas = rec;
@@ -295,8 +296,7 @@ function montarSubcategorias(dadosExibicao, blocoAlvo) {
   const totais = {};
 
   dadosExibicao.forEach(t => {
-    if (t.type !== 'expense' && t.type !== 'goal' && t.type !== 'adjustment') return;
-    if (t.type === 'adjustment' && Number(t.val) > 0) return;
+    if (t.type !== 'expense' && t.type !== 'goal') return;
 
     const catNorm = String(t.cat || '').toLowerCase().trim();
     const bloco = t.financialCategory || (CATS_LAZER.includes(catNorm) ? 'lazer' : 'essencial');

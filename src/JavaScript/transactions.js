@@ -94,60 +94,12 @@ export async function ajustarSaldoAtual(valorReal) {
   const inicioMes =
     new Date(ano, mes, 1, 12, 0, 0);
 
-  const transacoesMes =
-    (window.transactions || []).filter(t => {
-      const d =
-        t.createdAt?.toDate
-          ? t.createdAt.toDate()
-          : new Date(t.createdAt);
-
-      return (
-        d.getFullYear() === ano &&
-        d.getMonth() === mes
-      );
-    });
-
-  let rec = 0;
-  let desSaldo = 0;
-  let res = 0;
-  let ajustes = 0;
-
-  transacoesMes.forEach(t => {
-    const v = Number(t.val) || 0;
-
-    if (t.type === 'income') rec += v;
-
-    else if (t.type === 'expense') {
-     if (
-  t.paymentMethod !== 'credit' &&
-  t.paymentMethod !== 'goal'
-) {
-  desSaldo += v;
-}
-    }
-
-    else if (t.type === 'goal') res += v;
-
-    else if (t.type === 'adjustment') ajustes += v;
-  });
-
-  const faturasPagas =
-    (window.invoicePayments || [])
-      .filter(p =>
-        Number(p.invoiceYear) === ano &&
-        Number(p.invoiceMonth) === mes &&
-        p.status === 'paid'
-      )
-      .reduce(
-        (acc, p) => acc + (Number(p.amount) || 0),
-        0
-      );
-
-  const saldoCalculadoAtual =
-    ajustes + rec - desSaldo - res - faturasPagas;
+  // Usa exatamente o mesmo saldo mostrado no cabeçalho (calculado no dashboard),
+  // para o ajuste nunca divergir do que aparece na tela
+  const saldoCalculadoAtual = Number(window.saldoMesAtual) || 0;
 
   const ajusteNecessario =
-    valor - saldoCalculadoAtual;
+    Math.round((valor - saldoCalculadoAtual) * 100) / 100;
 
   if (ajusteNecessario === 0) return;
 
@@ -241,9 +193,7 @@ export function renderListaTransacoes(lista) {
     const categoriaClasse =
       `cat-${(t.cat || 'Geral').replace(/\s+/g, '-')}`;
 
-       const income =
-      t.type === 'income' ||
-      (t.type === 'adjustment' && Number(t.val) > 0);
+       const income = t.type === 'income';
 
     const goal = t.type === 'goal';
 
@@ -304,16 +254,10 @@ export function renderListaTransacoes(lista) {
   };
 
   const receitas =
-    lista.filter(t =>
-      t.type === 'income' ||
-      (t.type === 'adjustment' && Number(t.val) > 0)
-    );
+    lista.filter(t => t.type === 'income');
 
   const despesas =
-    lista.filter(t =>
-      t.type === 'expense' ||
-      (t.type === 'adjustment' && Number(t.val) < 0)
-    );
+    lista.filter(t => t.type === 'expense');
 
   const totalReceitas = receitas.reduce(
     (acc, t) => acc + (Number(t.val) || 0),
