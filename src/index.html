@@ -161,6 +161,12 @@
           </select>
         </div>
 
+        <div class="form-group" id="edit-owedby-group">
+          <label>Compra de outra pessoa? <small>(quem vai pagar)</small></label>
+          <input type="text" id="edit-tx-owedby" list="owedby-names" maxlength="40"
+            placeholder="Vazio = é nossa" autocomplete="off">
+        </div>
+
         <div class="form-group">
           <label>Despesa fixa?</label>
 
@@ -716,6 +722,13 @@
               <option value="">Selecione um cartão</option>
             </select>
 
+            <div class="form-group" id="owedby-group">
+              <label for="input-owedby">De quem é essa compra? <small>(opcional)</small></label>
+              <input type="text" id="input-owedby" list="owedby-names" maxlength="40"
+                placeholder="Vazio = é nossa. Ex: Irmão" autocomplete="off">
+              <datalist id="owedby-names"></datalist>
+            </div>
+
             <div class="form-group hidden" id="recurrence-group">
               <label>Recorrência / Parcelamento</label>
 
@@ -852,6 +865,18 @@
     <section id="tab-transacoes" class="tab-section">
 
       <div class="transacoes-container">
+
+        <!-- A RECEBER (compras de outras pessoas no nosso cartão) -->
+        <article class="card receber-card" id="a-receber-card" hidden>
+          <header class="receber-head">
+            <div>
+              <span class="wallet-kicker">A receber</span>
+              <h3>💸 Compras de outras pessoas</h3>
+            </div>
+            <strong id="a-receber-total" class="receber-total">R$ 0,00</strong>
+          </header>
+          <div id="a-receber-lista"></div>
+        </article>
 
         <!-- HEADER -->
         <div class="section-header">

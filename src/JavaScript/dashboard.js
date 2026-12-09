@@ -4,6 +4,7 @@ import { CATS_LAZER } from './state.js';
 import { renderListaTransacoes, getFiltroBloco } from './transactions.js';
 import { atualizarGraficoDonut, atualizarComparativo } from './charts.js';
 import { getMesSelecionado } from './utils.js';
+import { renderAReceber, iniciarAReceber, resumoAReceber } from './receber.js';
 import { isInvoicePaid } from './services/invoiceService.js';
 
 const mesesTexto = [
@@ -206,6 +207,8 @@ export function atualizarDashboard() {
   }
 
   atualizarInsightSaldo(select, rec, desImpactoSaldo, res);
+  iniciarAReceber();
+  renderAReceber();
   atualizarInsightsTopo({ rec: baseReceitaMetas, desImpactoSaldo, res, lazer });
   atualizarMetasIA(baseReceitaMetas, des, res, lazer, dadosExibicao);
   atualizarCartoesNaTela(window.cards || []);
@@ -830,6 +833,16 @@ export function atualizarInsightsTopo(dadosMesAtual = {}) {
       severity: 'warn'
     });
   }
+
+  resumoAReceber()
+    .filter(p => p.totalPendente > 0)
+    .forEach(p => {
+      alertasAtivos.push({
+        id: `receber-${p.nome.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        texto: `Cobrar ${p.nome.replace(/[<>&"']/g, '')}: ${formatBRL(p.totalPendente)} no cartão`,
+        severity: 'warn'
+      });
+    });
 
   const list =
     document.getElementById('alertList');

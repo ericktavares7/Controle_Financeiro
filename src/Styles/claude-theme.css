@@ -641,3 +641,43 @@ body .alert-chip.info, body.light-mode .alert-chip.info, body.light-mode .alert-
     transform-origin: top center;
   }
 }
+
+/* =========================================================
+   A RECEBER — compras de outras pessoas no nosso cartão
+========================================================= */
+.receber-card { margin-bottom: 18px; }
+.receber-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.receber-head h3 { margin: 2px 0 0; }
+.receber-total { font-size: 22px; color: var(--accent) !important; white-space: nowrap; }
+.receber-pessoa {
+  border: 1px solid var(--border-color); border-radius: 18px;
+  padding: 14px; margin-top: 10px; background: var(--accent-soft);
+}
+.receber-pessoa-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.receber-pessoa-head strong { font-size: 16px; display: block; }
+.receber-sub { font-size: 12px; color: var(--txt-secundario); }
+.receber-valor { font-size: 18px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.receber-itens { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.receber-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 12px; background: rgba(127,127,127,.08);
+}
+.receber-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.receber-item-info span { overflow-wrap: anywhere; font-size: 14px; }
+.receber-item-info small, .receber-ja { color: var(--txt-secundario); font-size: 12px; }
+.receber-item-val { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.receber-btn, .receber-tudo {
+  border: 1px solid var(--accent) !important; color: var(--accent) !important;
+  background: transparent !important; border-radius: 999px; font-weight: 700; cursor: pointer;
+}
+.receber-btn { padding: 6px 12px; font-size: 12px; }
+.receber-tudo { width: 100%; margin-top: 10px; padding: 10px; font-size: 13px; }
+.receber-btn:hover, .receber-tudo:hover { background: var(--accent) !important; color: #fff !important; }
+.receber-ja { display: block; margin-top: 8px; text-align: center; }
+.owed-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent);
+}
+.owed-tag--ok { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+#owedby-group small, #edit-owedby-group small { color: var(--txt-secundario); font-weight: 400; }
+.receber-card[hidden] { display: none !important; }
