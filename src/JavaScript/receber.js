@@ -106,11 +106,29 @@ export function renderAReceber() {
 }
 
 async function marcarRecebido(ids) {
+  const alvo = new Set(ids);
   const agora = Timestamp.now();
-  for (const id of ids) {
-    await updateTransaction(id, { owedPaid: true, owedPaidAt: agora });
+
+  // Atualiza a tela na hora (tudo de uma vez) e grava em paralelo no banco
+  const antes = (window.transactions || []).filter(t => alvo.has(t.id))
+    .map(t => ({ t, owedPaid: t.owedPaid, owedPaidAt: t.owedPaidAt }));
+  antes.forEach(({ t }) => { t.owedPaid = true; t.owedPaidAt = agora; });
+  window.atualizarDashboard?.();
+
+  try {
+    await Promise.all(ids.map(id =>
+      updateTransaction(id, { owedPaid: true, owedPaidAt: agora })
+    ));
+    window.showToast?.({
+      type: 'success', title: 'Recebido',
+      message: ids.length > 1 ? `${ids.length} compras marcadas como recebidas.` : 'Marcado como recebido.'
+    });
+  } catch (err) {
+    // desfaz na tela se não conseguiu gravar
+    antes.forEach(({ t, owedPaid, owedPaidAt }) => { t.owedPaid = owedPaid; t.owedPaidAt = owedPaidAt; });
+    window.atualizarDashboard?.();
+    throw err;
   }
-  window.showToast?.({ type: 'success', title: 'Recebido', message: 'Marcado como recebido.' });
 }
 
 export function iniciarAReceber() {
