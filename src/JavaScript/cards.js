@@ -81,6 +81,91 @@ export function calcularCompromissoFuturoCartao(cardId) {
     );
 }
 
+
+/* Mini calendário do mês selecionado: marca vencimentos e fechamentos */
+function montarCalendarioVencimentos(cards) {
+  const { ano, mes } = getMesSelecionado();
+  const hoje = new Date();
+  const ehMesAtual = hoje.getFullYear() === ano && hoje.getMonth() === mes;
+
+  const nomesMes = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+  const primeiroDia = new Date(ano, mes, 1).getDay();
+  const totalDias = new Date(ano, mes + 1, 0).getDate();
+
+  const venc = {};
+  const fecha = {};
+
+  cards.forEach((card, i) => {
+    const cor = card.colorIndex ?? card.index ?? i;
+    const nome = card.name || 'Cartão';
+    const d = Number(card.dueDay);
+    const f = Number(card.closingDay);
+
+    if (d >= 1 && d <= totalDias) {
+      const dias = calcularDiasParaVencimento(d);
+      const urg = dias <= 3 ? 'danger' : dias <= 7 ? 'warning' : 'success';
+      (venc[d] ||= []).push({ nome, cor, urg: card.paid ? 'success' : urg });
+    }
+
+    if (f >= 1 && f <= totalDias) {
+      (fecha[f] ||= []).push({ nome, cor });
+    }
+  });
+
+  const pesoUrg = { danger: 3, warning: 2, success: 1 };
+
+  let celulas = '';
+
+  for (let i = 0; i < primeiroDia; i++) {
+    celulas += '<span class="cal-day cal-empty"></span>';
+  }
+
+  for (let dia = 1; dia <= totalDias; dia++) {
+    const v = venc[dia];
+    const f = fecha[dia];
+    const classes = ['cal-day'];
+
+    if (ehMesAtual && dia === hoje.getDate()) classes.push('cal-today');
+    if (v) {
+      classes.push('cal-due', 'cal-' + v.reduce((m, x) => pesoUrg[x.urg] > pesoUrg[m] ? x.urg : m, 'success'));
+    }
+    if (f) classes.push('cal-close');
+
+    const dicas = [
+      ...(v || []).map(x => `${x.nome}: vence`),
+      ...(f || []).map(x => `${x.nome}: fecha`)
+    ].join(' · ');
+
+    const pontos = (v || []).slice(0, 3)
+      .map(x => `<i class="cal-dot card-dot-${x.cor % 8}"></i>`).join('');
+
+    celulas += `
+      <span class="${classes.join(' ')}" ${dicas ? `title="${dicas}"` : ''}>
+        <b>${dia}</b>
+        <span class="cal-dots">${pontos}</span>
+      </span>`;
+  }
+
+  return `
+    <div class="cal">
+      <div class="cal-head">
+        <strong>${nomesMes[mes]}</strong>
+        <span>${ano}</span>
+      </div>
+      <div class="cal-week">
+        <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+      </div>
+      <div class="cal-grid">${celulas}</div>
+      <div class="cal-legend">
+        <span><i class="cal-key cal-key-due"></i>Vence</span>
+        <span><i class="cal-key cal-key-close"></i>Fecha</span>
+        <span><i class="cal-key cal-key-today"></i>Hoje</span>
+      </div>
+    </div>`;
+}
+
 function calcularDiasParaVencimento(dueDay) {
 
   const { ano, mes } =
@@ -516,6 +601,8 @@ export function atualizarCartoesNaTela(cards = []) {
               <div class="wallet-panel-header">
                 <h4>Calendário de vencimentos</h4>
               </div>
+
+              ${montarCalendarioVencimentos(cardsComFatura)}
 
               <div class="wallet-due-list">
 

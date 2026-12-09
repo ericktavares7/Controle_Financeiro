@@ -7,6 +7,7 @@ import '../Styles/transactions.css';
 import '../Styles/auth.css';
 import '../Styles/responsive.css';
 import '../Styles/claude-theme.css';
+import '../Styles/calendar.css';
 
 import { state } from './state.js';
 import { formatBRL } from './utils.js';
