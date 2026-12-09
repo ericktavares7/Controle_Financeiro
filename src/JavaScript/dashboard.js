@@ -556,6 +556,27 @@ document.getElementById('eventsBackdrop')?.addEventListener('click', () => {
 });
 
 const alertasDismissed = new Set();
+
+const CHAVE_VERSAO_VISTA = 'app-versao-vista';
+const ID_ALERTA_ATUALIZACAO = 'app-atualizado';
+
+function _versaoJaVista() {
+  try { return localStorage.getItem(CHAVE_VERSAO_VISTA) === __BUILD_ID__; }
+  catch { return false; }
+}
+
+function _marcarVersaoVista() {
+  try { localStorage.setItem(CHAVE_VERSAO_VISTA, __BUILD_ID__); } catch { /* sem storage */ }
+}
+
+function _textoAtualizacao() {
+  const d = new Date(__BUILD_TIME__);
+  const quando = d.toLocaleString('pt-BR', {
+    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+  const sha = __BUILD_SHA__ ? ` (${__BUILD_SHA__})` : '';
+  return `Sistema atualizado em ${quando}${sha}`;
+}
 let alertDrawerOpen = false;
 
 window.toggleAlertDrawer = function () {
@@ -606,6 +627,7 @@ window.clearAllAlerts = function () {
   list
     .querySelectorAll('.alert-item')
     .forEach(el => {
+      if (el.dataset.id === ID_ALERTA_ATUALIZACAO) _marcarVersaoVista();
       alertasDismissed.add(el.dataset.id);
       _dismissItem(el);
     });
@@ -712,10 +734,10 @@ function _renderAlertItem({ id, texto, severity }) {
   }
 
   const chipClass =
-    severity === 'danger' ? 'danger' : 'warn';
+    severity === 'danger' ? 'danger' : severity === 'info' ? 'info' : 'warn';
 
   const chipLabel =
-    severity === 'danger' ? 'Crítico' : 'Atenção';
+    severity === 'danger' ? 'Crítico' : severity === 'info' ? 'Novo' : 'Atenção';
 
   const div =
     document.createElement('div');
@@ -746,6 +768,7 @@ function _renderAlertItem({ id, texto, severity }) {
   div
     .querySelector('.alert-dismiss-btn')
     ?.addEventListener('click', () => {
+      if (id === ID_ALERTA_ATUALIZACAO) _marcarVersaoVista();
       alertasDismissed.add(id);
       _dismissItem(div);
     });
@@ -775,6 +798,14 @@ export function atualizarInsightsTopo(dadosMesAtual = {}) {
     receitas - desImpactoSaldo - reserva;
 
   const alertasAtivos = [];
+
+  if (!_versaoJaVista()) {
+    alertasAtivos.push({
+      id: ID_ALERTA_ATUALIZACAO,
+      texto: _textoAtualizacao(),
+      severity: 'info'
+    });
+  }
 
   if (saldo < 0) {
     alertasAtivos.push({

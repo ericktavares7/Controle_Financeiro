@@ -622,3 +622,9 @@ body #tab-transacoes .caixinhas-resumo b { color: var(--info, #3B82F6) !importan
     font-size: clamp(18px, 5.4vw, 24px) !important; white-space: nowrap;
   }
 }
+
+/* Alerta informativo "Sistema atualizado" */
+body .alert-dot.info { background: var(--info) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--info) 22%, transparent); }
+body .alert-chip.info, body.light-mode .alert-chip.info, body.light-mode .alert-chip.info * {
+  background: var(--info) !important; color: #fff !important; border-color: transparent !important;
+}

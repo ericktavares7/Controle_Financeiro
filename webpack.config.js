@@ -1,5 +1,6 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
+import webpack from 'webpack';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin'; 
 
@@ -27,6 +28,12 @@ export default {
     ],
   },
   plugins: [
+    // Identifica cada versão publicada (usada no alerta "Sistema atualizado")
+    new webpack.DefinePlugin({
+      __BUILD_ID__: JSON.stringify(String(Date.now())),
+      __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+      __BUILD_SHA__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7))
+    }),
     new HtmlWebpackPlugin({
       template: './src/index.html',
     }),
