@@ -368,6 +368,21 @@ const totalCaixinhas =
 
   if (totalCaixinhasEl) totalCaixinhasEl.textContent = `◆ ${formatBRL(totalCaixinhas)}`;
 
+  // Resumo: este mês x total guardado (todos os meses) — o mesmo valor do cabeçalho
+  const resumoCaixinhasEl = document.getElementById('caixinhas-resumo');
+
+  if (resumoCaixinhasEl) {
+    const totalGeralCaixinhas =
+      (window.transactions || [])
+        .filter(t => t.type === 'goal')
+        .reduce((acc, c) => acc + getSaldoCaixinha(c), 0);
+
+    resumoCaixinhasEl.innerHTML = `
+      <span>Neste mês: <b>${formatBRL(totalCaixinhas)}</b></span>
+      <span>Total guardado (todos os meses): <b>${formatBRL(totalGeralCaixinhas)}</b></span>
+    `;
+  }
+
 if (caixinhasListEl) {
   caixinhasListEl.innerHTML = caixinhas.length
     ? caixinhas
