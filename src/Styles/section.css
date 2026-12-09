@@ -265,12 +265,12 @@ body {
 }
 
 .btn-expense {
-  border-bottom: 3px solid #C4554D;
+  border-bottom: 3px solid var(--danger);
 
 }
 
 .btn-caixinha {
-  border-bottom: 3px solid #6A9BCC;
+  border-bottom: 3px solid var(--info);
 }
 
 .btn-income .action-icon {
@@ -279,13 +279,13 @@ body {
 }
 
 .btn-expense .action-icon {
-  color: #C4554D;
-  border: 1px solid rgba(196,85,77, 0.2);
+  color: var(--danger);
+  border: 1px solid rgba(225,29,46, 0.2);
 }
 
 .btn-caixinha .action-icon {
-  background: rgba(0, 209, 255, 0.1);
-  color: #6A9BCC;
+  background: rgba(59,130,246, 0.1);
+  color: var(--info);
 }
 
 /* =========================================
@@ -353,14 +353,14 @@ textarea:focus {
   width: 100%;
   min-height: 52px;
 
-  background: linear-gradient(135deg, #D97757, #00D192);
+  background: var(--accent);
 
   border: none;
   border-radius: 12px;
 
   padding: 14px;
 
-  color: #002219;
+  color: #fff;
 
   font-weight: 700;
   text-transform: uppercase;
@@ -1485,7 +1485,7 @@ body.modal-open {
 }
 
 .meta-status.danger {
-  color: #C4554D;
+  color: var(--danger);
 }
 
 .meta-empty {
@@ -1640,7 +1640,7 @@ body.modal-open {
 }
 
 .insight--negativo {
-  color: #C4554D;
+  color: var(--danger);
 }
 
 .insight--neutro {
@@ -2025,13 +2025,13 @@ body.modal-open {
 }
 
 .meta-pct-warn {
-  background: rgba(196,85,77, 0.12);
-  color: #C4554D;
+  background: rgba(225,29,46, 0.12);
+  color: var(--danger);
 }
 
 .meta-pct-info {
-  background: rgba(0, 209, 255, 0.12);
-  color: #6A9BCC;
+  background: rgba(59,130,246, 0.12);
+  color: var(--info);
 }
 
 .meta-subcats {
@@ -2096,13 +2096,13 @@ body.modal-open {
 }
 
 .saude--amarelo {
-  background: rgba(255, 215, 0, 0.12);
+  background: rgba(245,158,11, 0.12);
   color: #D4A27F;
 }
 
 .saude--vermelho {
-  background: rgba(196,85,77, 0.12);
-  color: #C4554D;
+  background: rgba(225,29,46, 0.12);
+  color: var(--danger);
 }
 
 .wallet-desktop-layout {
@@ -2388,7 +2388,7 @@ body.modal-open {
 }
 
 .alert-badge {
-  background: #C4554D;
+  background: var(--danger);
   color: #fff;
   border-radius: 999px;
   font-size: 10px;
@@ -2496,13 +2496,13 @@ body.modal-open {
 }
 
 .alert-dot.danger {
-  background: #C4554D;
-  box-shadow: 0 0 6px rgba(196,85,77, 0.5);
+  background: var(--danger);
+  box-shadow: 0 0 6px rgba(225,29,46, 0.5);
 }
 
 .alert-dot.warn {
   background: #D4A27F;
-  box-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+  box-shadow: 0 0 6px rgba(245,158,11, 0.4);
 }
 
 .alert-item-text {
@@ -2527,15 +2527,15 @@ body.modal-open {
 }
 
 .alert-chip.danger {
-  background: rgba(196,85,77, 0.12);
-  color: #C4554D;
-  border: 1px solid rgba(196,85,77, 0.2);
+  background: rgba(225,29,46, 0.12);
+  color: var(--danger);
+  border: 1px solid rgba(225,29,46, 0.2);
 }
 
 .alert-chip.warn {
-  background: rgba(255, 215, 0, 0.10);
+  background: rgba(245,158,11, 0.10);
   color: #D4A27F;
-  border: 1px solid rgba(255, 215, 0, 0.18);
+  border: 1px solid rgba(245,158,11, 0.18);
 }
 
 .alert-dismiss-btn {
@@ -2815,12 +2815,12 @@ body.light .alert-empty i {
 }
 
 .wallet-future-info span {
-  color: #6A9BCC;
+  color: var(--info);
   font-weight: 700;
 }
 
 .wallet-kpi-info {
-  color: #6A9BCC;
+  color: var(--info);
 }
 
 .wallet-future-badge {
@@ -3005,7 +3005,7 @@ body.light .alert-empty i {
 }
 
 .invoice-installment-badge.warning {
-  background: rgba(255, 215, 0, .14);
+  background: rgba(245,158,11, .14);
   color: #D4A27F;
 }
 
@@ -3104,7 +3104,7 @@ body.light .alert-empty i {
 }
 
 .invoice-future-kpi strong {
-  color: #6A9BCC;
+  color: var(--info);
   font-size: 22px;
   font-weight: 900;
 }
@@ -3217,8 +3217,8 @@ body.light .alert-empty i {
   border: none;
   border-radius: 999px;
 
-  background: rgba(196,85,77, .12);
-  color: #C4554D;
+  background: rgba(225,29,46, .12);
+  color: var(--danger);
 
   cursor: pointer;
 }
@@ -3314,7 +3314,7 @@ body.light .alert-empty i {
 }
 
 .fixed-bill-value {
-  color: #C4554D;
+  color: var(--danger);
   font-weight: 900;
 }
 
@@ -3518,7 +3518,7 @@ body.light .alert-empty i {
 }
 
 .despesa-cat-total {
-  color: #C4554D;
+  color: var(--danger);
   font-size: 0.9rem;
 }
 

@@ -247,10 +247,10 @@ function renderCategoriasGrafico(lista) {
 
         const cor =
           info.tipo === 'income'
-            ? '#788C5D'
+            ? '#22A559'
             : info.tipo === 'goal'
-              ? '#6A9BCC'
-              : '#C4554D';
+              ? '#3B82F6'
+              : '#E5303F';
 
         return `
           <div class="category-bar-item" onclick="window.destacarCategoria('${cat}')">

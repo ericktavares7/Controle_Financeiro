@@ -15,9 +15,14 @@
   --accent-hover: #C6613F;
   --accent-soft: rgba(217, 119, 87, 0.14);
 
-  --receita: #788C5D;
-  --despesa: #C4554D;
-  --caixinha: #6A9BCC;
+  /* Cores de estado — fortes e sempre com o mesmo significado */
+  --success: #22C55E;   /* entrou, ok, dentro da meta */
+  --danger: #F0384A;    /* saiu, atenção, crítico, passou do limite */
+  --warning: #FBBF24;   /* aviso leve, falta pouco */
+  --info: #5B9BFF;      /* reserva, caixinha, informação */
+  --receita: var(--success);
+  --despesa: var(--danger);
+  --caixinha: var(--info);
 
   --radius: 18px;
   --radius-sm: 12px;
@@ -31,6 +36,10 @@ body.light-mode {
   --txt-principal: #141413;
   --txt-secundario: #6B6A64;
   --accent-soft: rgba(217, 119, 87, 0.12);
+  --success: #15A34A;
+  --danger: #D4162C;
+  --warning: #D97706;
+  --info: #2563EB;
 }
 
 /* ---------- Base ---------- */
@@ -207,17 +216,6 @@ body.light-mode .mobile-bottom-nav {
 .tx-valor.income, .tx-valor.receita, .tx-amount.income, .valor-receita { color: var(--receita) !important; }
 .tx-valor.expense, .tx-valor.despesa, .tx-amount.expense, .valor-despesa { color: var(--despesa) !important; }
 
-/* Estados "tudo certo": verde oliva (e não mais terracota) */
-.wallet-kpi-success, .event-urgency.ok, .meta-pct-ok, .saude--verde,
-.wallet-due-badge.success, .wallet-paid-badge, .invoice-paid-alert,
-.invoice-installment-badge.done, .fixed-bill-paid, .comp-diff--down,
-.toast-success .toast-icon, .auth-message.success {
-  color: var(--receita) !important;
-  background: rgba(120, 140, 93, 0.14) !important;
-  border-color: rgba(120, 140, 93, 0.3) !important;
-}
-.fixed-bill-paid { background: transparent !important; }
-
 /* Selos e contadores */
 .alert-badge, .events-badge { background: var(--accent) !important; color: #fff !important; }
 
@@ -315,21 +313,21 @@ body.light-mode .filtro-bloco-btn.active { color: var(--accent-hover) !important
 /* Valores com tom suave demais em fundo claro */
 body.light-mode .tx-val--income { color: #5E7344 !important; }
 body.light-mode .tx-val--expense { color: var(--despesa) !important; }
-body.light-mode .tx-val--goal { color: #4F7FB0 !important; }
+body.light-mode .tx-val--goal { color: #1D4ED8 !important; }
 
 /* Cartões da carteira: paleta quente, texto sempre branco */
 .card-color-0 { background: linear-gradient(135deg, #D97757, #C6613F) !important; border: 0 !important; }
-.card-color-1 { background: linear-gradient(135deg, #788C5D, #5F7247) !important; border: 0 !important; }
-.card-color-2 { background: linear-gradient(135deg, #6A9BCC, #4F7FB0) !important; border: 0 !important; }
+.card-color-1 { background: linear-gradient(135deg, #22A559, #15803D) !important; border: 0 !important; }
+.card-color-2 { background: linear-gradient(135deg, #3B82F6, #1D4ED8) !important; border: 0 !important; }
 .card-color-3 { background: linear-gradient(135deg, #3D3D3A, #141413) !important; border: 0 !important; }
-.card-color-4 { background: linear-gradient(135deg, #D4A27F, #B8865F) !important; border: 0 !important; }
+.card-color-4 { background: linear-gradient(135deg, #F59E0B, #D97706) !important; border: 0 !important; }
 .card-color-5 { background: linear-gradient(135deg, #87867F, #5E5D59) !important; border: 0 !important; }
 .card-color-6 { background: linear-gradient(135deg, #9A6B8C, #7A4F6E) !important; border: 0 !important; }
-.card-color-7 { background: linear-gradient(135deg, #C4554D, #A3413A) !important; border: 0 !important; }
-.card-dot-0 { background: #D97757 !important; } .card-dot-1 { background: #788C5D !important; }
-.card-dot-2 { background: #6A9BCC !important; } .card-dot-3 { background: #3D3D3A !important; }
+.card-color-7 { background: linear-gradient(135deg, #E5303F, #B91C2E) !important; border: 0 !important; }
+.card-dot-0 { background: #D97757 !important; } .card-dot-1 { background: #22A559 !important; }
+.card-dot-2 { background: #3B82F6 !important; } .card-dot-3 { background: #3D3D3A !important; }
 .card-dot-4 { background: #D4A27F !important; } .card-dot-5 { background: #87867F !important; }
-.card-dot-6 { background: #9A6B8C !important; } .card-dot-7 { background: #C4554D !important; }
+.card-dot-6 { background: #9A6B8C !important; } .card-dot-7 { background: #E5303F !important; }
 body.light-mode .wallet-credit-card,
 body.light-mode .wallet-credit-card *,
 .wallet-credit-card, .wallet-credit-card * { color: #fff !important; }
@@ -377,3 +375,63 @@ body.light-mode .btn-edit-tx, body.light-mode .tx-delete {
 }
 .btn-edit-tx:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
 .tx-delete:hover { border-color: var(--despesa) !important; color: var(--despesa) !important; background: rgba(196,85,77,.08) !important; }
+
+
+/* =========================================================
+   CORES DE ESTADO — vivas e com o mesmo significado no app todo
+   verde = entrou / ok · vermelho = saiu / atenção / crítico
+   âmbar = aviso leve · azul = reserva / informação
+========================================================= */
+/* VERDE */
+body .tx-val--income, body .wallet-kpi-success, body .fixed-bill-paid,
+body .meta-status.ok, body .comp-diff--down, body .alert-dot.ok { color: var(--success) !important; }
+body .meta-pct-ok, body .saude--verde, body .event-urgency.ok, body .wallet-due-badge.success,
+body .wallet-paid-badge, body .invoice-paid-alert, body .invoice-installment-badge.done,
+body .toast-success .toast-icon, body .auth-message.success {
+  color: var(--success) !important;
+  background: color-mix(in srgb, var(--success) 15%, transparent) !important;
+  border-color: color-mix(in srgb, var(--success) 40%, transparent) !important;
+  font-weight: 700;
+}
+body .alert-dot.ok { background: var(--success) !important; }
+
+/* VERMELHO-SANGUE (atenção, crítico, despesa, passou do limite) */
+body .tx-val--expense, body .wallet-kpi-danger, body .meta-status.danger, body .comp-diff--up { color: var(--danger) !important; }
+body .meta-pct-warn, body .saude--vermelho, body .saude--amarelo, body .toast-error .toast-icon,
+body .alert-chip.danger, body .alert-chip.warn, body .invoice-installment-badge.warning {
+  color: var(--danger) !important;
+  background: color-mix(in srgb, var(--danger) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent) !important;
+  font-weight: 800;
+}
+body .saude--vermelho { background: var(--danger) !important; color: #fff !important; }
+body .alert-dot.danger, body .alert-dot.warn { background: var(--danger) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 22%, transparent); }
+
+/* ÂMBAR (falta pouco / aviso leve) */
+body .meta-status.warning, body .wallet-kpi-warning { color: var(--warning) !important; }
+
+/* AZUL (reserva, caixinhas, informação) */
+body .tx-val--goal, body .wallet-kpi-info { color: var(--info) !important; }
+body .meta-pct-info { color: var(--info) !important; background: color-mix(in srgb, var(--info) 15%, transparent) !important; }
+
+/* Valores grandes dos KPIs: sem caixa de fundo */
+body .wallet-kpi-box strong { background: transparent !important; border: 0 !important; }
+
+/* Receita / despesa nos botões de atalho */
+body .action-income i, body .btn-income .action-icon { color: var(--success) !important; }
+body .action-expense i, body .btn-expense .action-icon { color: var(--danger) !important; }
+body .action-goal i, body .btn-caixinha .action-icon { color: var(--info) !important; }
+body .action-income:hover { border-color: var(--success) !important; background: color-mix(in srgb, var(--success) 12%, transparent) !important; }
+body .action-expense:hover { border-color: var(--danger) !important; background: color-mix(in srgb, var(--danger) 12%, transparent) !important; }
+body .action-goal:hover { border-color: var(--info) !important; background: color-mix(in srgb, var(--info) 12%, transparent) !important; }
+body .alert-chip.danger { background: var(--danger) !important; color: #fff !important; }
+body .saude--vermelho, body .saude--vermelho * { color: #fff !important; }
+body.light-mode .alert-chip.danger, body.light-mode .alert-chip.danger * { color: #fff !important; }
+
+/* Transações: valores com a cor do significado (vencem regras com #id) */
+body #tab-transacoes .tx-val--income, body #tab-transacoes #total-receitas-lista,
+body #tab-transacoes .btn-receita h2, body #tab-transacoes .titulo-receitas strong { color: var(--success) !important; }
+body #tab-transacoes .tx-val--expense, body #tab-transacoes #total-despesas-lista,
+body #tab-transacoes .btn-despesa h2, body #tab-transacoes .despesa-cat-total,
+body #tab-transacoes .titulo-despesas strong { color: var(--danger) !important; }
+body #tab-transacoes .tx-val--goal, body #tab-transacoes #total-caixinhas-lista { color: var(--info) !important; }

@@ -51,15 +51,15 @@
 }
 
 #tab-transacoes .btn-receita h2 {
-  color: #D97757;
+  color: var(--success);
 }
 
 #tab-transacoes .btn-despesa h2 {
-  color: #C4554D;
+  color: var(--danger);
 }
 
 #tab-transacoes #mes-saldo {
-  color: #6A9BCC;
+  color: var(--info);
 }
 
 #tab-transacoes .insight-saldo {
@@ -251,11 +251,11 @@
 }
 
 #tab-transacoes .tx-val--expense {
-  color: #C4554D;
+  color: var(--danger);
 }
 
 #tab-transacoes .tx-val--goal {
-  color: #6A9BCC;
+  color: var(--info);
 }
 
 /* =========================
@@ -407,13 +407,13 @@
 }
 
 #tab-transacoes .titulo-receitas strong {
-  color: #D97757;
+  color: var(--success);
   font-size: 13px;
   font-weight: 800;
 }
 
 #tab-transacoes .titulo-despesas strong {
-  color: #C4554D;
+  color: var(--danger);
   font-size: 13px;
   font-weight: 800;
 }
@@ -548,12 +548,12 @@
 
 #tab-transacoes .tx-desktop-actions .action-expense i,
 #tab-overview .desktop-actions-bar .action-expense i {
-  color: #C4554D;
+  color: var(--danger);
 }
 
 #tab-transacoes .tx-desktop-actions .action-goal i,
 #tab-overview .desktop-actions-bar .action-goal i {
-  color: #6A9BCC;
+  color: var(--info);
 }
 
 #tab-transacoes .tx-desktop-actions .action-menu i,

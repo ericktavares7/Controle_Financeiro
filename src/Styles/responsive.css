@@ -555,7 +555,7 @@
    background:
      linear-gradient(135deg,
        #D97757,
-       #6A9BCC);
+       var(--info));
 
    color: #03141d;
  }
@@ -615,7 +615,7 @@
    background:
      linear-gradient(135deg,
        rgba(217,119,87, .12),
-       rgba(0, 209, 255, .08));
+       rgba(59,130,246, .08));
 
    border:
      1px solid rgba(217,119,87, .18);
@@ -643,7 +643,7 @@
    background:
      linear-gradient(135deg,
        rgba(217,119,87, .18),
-       rgba(0, 209, 255, .12));
+       rgba(59,130,246, .12));
  }
 
  #header-saldo-badge strong {
@@ -1779,7 +1779,7 @@
  }
 
  .events-badge {
-   background: #6A9BCC;
+   background: var(--info);
    color: #011820;
    border-radius: 999px;
    font-size: 10px;
@@ -1924,9 +1924,9 @@
  }
 
  .event-urgency.breve {
-   background: rgba(0, 209, 255, 0.1);
-   color: #6A9BCC;
-   border: 1px solid rgba(0, 209, 255, 0.18);
+   background: rgba(59,130,246, 0.1);
+   color: var(--info);
+   border: 1px solid rgba(59,130,246, 0.18);
  }
 
  .event-urgency.ok {

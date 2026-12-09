@@ -16,7 +16,7 @@ export function criarGraficoDonut() {
       labels: ['Essenciais', 'Lazer', 'Reserva'],
       datasets: [{
         data: [0, 0, 0],
-        backgroundColor: ['#788C5D', '#B8865F', '#6A9BCC'],
+        backgroundColor: ['#22A559', '#E48A05', '#3B82F6'],
         borderColor: '#1f1e1b',
         borderWidth: 3,
         hoverOffset: 6
@@ -71,9 +71,9 @@ export function atualizarGraficoDonut(essencial, lazer, reserva) {
   if (!legenda) return;
 
   const itens = [
-    { label: 'Essenciais', valor: essencial, cor: '#788C5D' },
-    { label: 'Lazer', valor: lazer, cor: '#B8865F' },
-    { label: 'Reserva', valor: reserva, cor: '#6A9BCC' },
+    { label: 'Essenciais', valor: essencial, cor: '#22A559' },
+    { label: 'Lazer', valor: lazer, cor: '#E48A05' },
+    { label: 'Reserva', valor: reserva, cor: '#3B82F6' },
   ];
 
   legenda.innerHTML = itens.map(({ label, valor, cor }) => {
@@ -103,10 +103,10 @@ export function atualizarComparativo(dadosMesAtual, dadosMesAnterior, nomeMesAtu
   }
 
   const itens = [
-    { label: 'Receita', atual: dadosMesAtual.rec, anterior: dadosMesAnterior.rec, cor: '#788C5D' },
-    { label: 'Despesas', atual: dadosMesAtual.des, anterior: dadosMesAnterior.des, cor: '#C4554D' },
-    { label: 'Reserva', atual: dadosMesAtual.res, anterior: dadosMesAnterior.res, cor: '#6A9BCC' },
-    { label: 'Lazer', atual: dadosMesAtual.lazer, anterior: dadosMesAnterior.lazer, cor: '#B8865F' },
+    { label: 'Receita', atual: dadosMesAtual.rec, anterior: dadosMesAnterior.rec, cor: '#22A559' },
+    { label: 'Despesas', atual: dadosMesAtual.des, anterior: dadosMesAnterior.des, cor: '#E5303F' },
+    { label: 'Reserva', atual: dadosMesAtual.res, anterior: dadosMesAnterior.res, cor: '#3B82F6' },
+    { label: 'Lazer', atual: dadosMesAtual.lazer, anterior: dadosMesAnterior.lazer, cor: '#E48A05' },
   ];
 
   const maiorValor = Math.max(
