@@ -1,12 +1,12 @@
 :root {
-  --bg-color: #050810;
-  --card-bg: #0f172a;
-  --border-color: #1e2d40;
+  --bg-color: #141413;
+  --card-bg: #1f1e1b;
+  --border-color: #3a3935;
   --txt-principal: #ffffff;
-  --txt-secundario: #94a3b8;
-  --receita: #00FFB2;
-  --despesa: #FF6B35;
-  --caixinha: #00d2ff;
+  --txt-secundario: #B0AEA5;
+  --receita: #788C5D;
+  --despesa: #C4554D;
+  --caixinha: #6A9BCC;
 }
 
 #app {
@@ -74,16 +74,16 @@ button {
 ========================================= */
 
 body.light-mode {
-  --bg-color: #f3f7fc;
+  --bg-color: #F0EEE6;
   --card-bg: #ffffff;
-  --border-color: #dbe4ee;
+  --border-color: #E8E6DC;
 
-  --txt-principal: #0f172a;
-  --txt-secundario: #64748b;
+  --txt-principal: #1f1e1b;
+  --txt-secundario: #87867F;
 
   background:
     linear-gradient(180deg,
-      #f8fbff,
+      #FAF9F5,
       #eef4fb);
 
   color: var(--txt-principal);
@@ -102,7 +102,7 @@ body.light-mode strong,
 body.light-mode .tx-desc,
 body.light-mode .brand-info h1,
 body.light-mode .wallet-credit-card h3 {
-  color: #0f172a !important;
+  color: #1f1e1b !important;
 }
 
 body.light-mode p,
@@ -112,7 +112,7 @@ body.light-mode .tx-meta,
 body.light-mode .current-date,
 body.light-mode .wallet-kicker,
 body.light-mode .chart-legend-hint {
-  color: #64748b !important;
+  color: #87867F !important;
 }
 
 /* =========================
@@ -131,10 +131,10 @@ body.light-mode .bottom-panel {
   background: rgba(255, 255, 255, 0.92) !important;
 
   border:
-    1px solid rgba(15, 23, 42, 0.08) !important;
+    1px solid rgba(20,20,19, 0.08) !important;
 
   box-shadow:
-    0 10px 30px rgba(15, 23, 42, 0.06) !important;
+    0 10px 30px rgba(20,20,19, 0.06) !important;
 
   backdrop-filter: blur(10px);
 }
@@ -146,17 +146,17 @@ body.light-mode .bottom-panel {
 body.light-mode input,
 body.light-mode select,
 body.light-mode textarea {
-  background: #f8fafc !important;
+  background: #FAF9F5 !important;
 
   border:
-    1px solid #dbe4ee !important;
+    1px solid #E8E6DC !important;
 
-  color: #0f172a !important;
+  color: #1f1e1b !important;
 }
 
 body.light-mode input::placeholder,
 body.light-mode textarea::placeholder {
-  color: #94a3b8 !important;
+  color: #B0AEA5 !important;
 }
 
 /* =========================
@@ -168,16 +168,16 @@ body.light-mode .dashboard-header {
     rgba(255, 255, 255, 0.85) !important;
 
   border-bottom:
-    1px solid rgba(15, 23, 42, 0.06);
+    1px solid rgba(20,20,19, 0.06);
 }
 
 body.light-mode .main-nav button {
-  color: #475569 !important;
+  color: #5E5D59 !important;
 }
 
 body.light-mode .main-nav button.active {
   background: #e8eef7 !important;
-  color: #0f172a !important;
+  color: #1f1e1b !important;
 }
 
 /* =========================
@@ -186,12 +186,12 @@ body.light-mode .main-nav button.active {
 
 body.light-mode .tx-item:hover {
   background:
-    rgba(15, 23, 42, 0.04) !important;
+    rgba(20,20,19, 0.04) !important;
 }
 
 body.light-mode .tx-delete:hover {
   background:
-    rgba(255, 107, 53, 0.08) !important;
+    rgba(196,85,77, 0.08) !important;
 }
 
 /* =========================
@@ -201,7 +201,7 @@ body.light-mode .tx-delete:hover {
 body.light-mode .btn-save,
 body.light-mode .btn-neon {
   box-shadow:
-    0 10px 24px rgba(0, 255, 178, 0.18);
+    0 10px 24px rgba(217,119,87, 0.18);
 }
 
 body.light-mode .btn-logout {
@@ -245,7 +245,7 @@ body.light-mode .mobile-bottom-nav {
     rgba(255, 255, 255, 0.88) !important;
 
   border-top:
-    1px solid rgba(15, 23, 42, 0.08);
+    1px solid rgba(20,20,19, 0.08);
 }
 
 /* =========================
@@ -253,7 +253,7 @@ body.light-mode .mobile-bottom-nav {
 ========================= */
 
 body.light-mode ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #D1CFC5;
 }
 
 body.light-mode #menu-panel h3,
@@ -267,22 +267,22 @@ body.light-mode #menu-panel .menu-option-btn div {
 }
 
 body.light-mode #menu-panel .menu-option-btn small {
-  color: #64748b !important;
+  color: #87867F !important;
 }
 
 body.light-mode #menu-panel .btn-close {
-  color: #0f172a !important;
+  color: #1f1e1b !important;
 }
 
 body.light-mode #menu-panel i:not(.ph-sign-out) {
-  color: #334155 !important;
+  color: #3D3D3A !important;
 }
 
 body.light-mode #chat-card {
   background: rgba(255, 255, 255, 0.92) !important;
 
   border:
-    1px solid rgba(15, 23, 42, 0.08) !important;
+    1px solid rgba(20,20,19, 0.08) !important;
 }
 
 body.light-mode #chat-header h3,
@@ -290,7 +290,7 @@ body.light-mode #chat-mensagens,
 body.light-mode .msg,
 body.light-mode .msg-assistente,
 body.light-mode .msg-usuario {
-  color: #0f172a !important;
+  color: #1f1e1b !important;
 }
 
 body.light-mode .msg-assistente {
@@ -298,38 +298,38 @@ body.light-mode .msg-assistente {
     rgba(241, 245, 249, 0.95) !important;
 
   border:
-    1px solid rgba(15, 23, 42, 0.06);
+    1px solid rgba(20,20,19, 0.06);
 }
 
 body.light-mode .msg-usuario {
   background:
     linear-gradient(135deg,
-      #00FFB2,
-      #00d2ff) !important;
+      #D97757,
+      #6A9BCC) !important;
 
-  color: #041018 !important;
+  color: #ffffff !important;
 }
 
 body.light-mode #chat-input {
-  background: #f8fafc !important;
+  background: #FAF9F5 !important;
 
   border:
-    1px solid #dbe4ee !important;
+    1px solid #E8E6DC !important;
 
-  color: #0f172a !important;
+  color: #1f1e1b !important;
 }
 
 body.light-mode #chat-input::placeholder {
-  color: #94a3b8 !important;
+  color: #B0AEA5 !important;
 }
 
 body.light-mode #chat-enviar {
   background:
     linear-gradient(135deg,
-      #00FFB2,
-      #00d2ff) !important;
+      #D97757,
+      #6A9BCC) !important;
 
-  color: #041018 !important;
+  color: #ffffff !important;
 
   box-shadow:
     0 10px 24px rgba(0, 210, 255, 0.18);

@@ -8,7 +8,7 @@
   width: 100%;
   padding: 16px 24px;
 
-  background: #050810;
+  background: #141413;
   border-bottom: 1px solid var(--border-color);
 
   -webkit-backdrop-filter: blur(18px);
@@ -65,7 +65,7 @@
 .current-date {
   font-size: 0.75rem;
   margin: 0;
-  color: #64748b;
+  color: #87867F;
 }
 
 .main-nav ul {
@@ -79,7 +79,7 @@
 }
 
 .main-nav a {
-  color: #64748b;
+  color: #87867F;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -109,7 +109,7 @@
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #0f172a;
+  background: #1f1e1b;
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
@@ -135,8 +135,8 @@
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid #00FFB2;
-  color: #00FFB2;
+  border: 1px solid #D97757;
+  color: #D97757;
   border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
@@ -150,7 +150,7 @@
 .tab-btn {
   background: none;
   border: none;
-  color: #94a3b8;
+  color: #B0AEA5;
   font-weight: 500;
   font-size: 0.9rem;
   cursor: pointer;

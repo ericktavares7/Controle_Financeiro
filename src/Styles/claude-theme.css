@@ -1,0 +1,379 @@
+/* =========================================================
+   Visual "Claude" — simples, calmo e organizado
+   Paleta: creme #FAF9F5 · terracota #D97757 · cinzas quentes
+   Carregado por último: sobrescreve o visual antigo (neon).
+========================================================= */
+
+:root {
+  --bg-color: #141413;
+  --card-bg: #1f1e1b;
+  --border-color: #3a3935;
+  --txt-principal: #FAF9F5;
+  --txt-secundario: #B0AEA5;
+
+  --accent: #D97757;
+  --accent-hover: #C6613F;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+
+  --receita: #788C5D;
+  --despesa: #C4554D;
+  --caixinha: #6A9BCC;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font-title: 'Newsreader', 'Georgia', serif;
+}
+
+body.light-mode {
+  --bg-color: #FAF9F5;
+  --card-bg: #FFFFFF;
+  --border-color: #E8E6DC;
+  --txt-principal: #141413;
+  --txt-secundario: #6B6A64;
+  --accent-soft: rgba(217, 119, 87, 0.12);
+}
+
+/* ---------- Base ---------- */
+body,
+body.light-mode {
+  background: var(--bg-color);
+  font-family: 'Manrope', system-ui, sans-serif;
+}
+
+h1, h2, h3,
+.brand-info h1,
+#header-saldo-badge strong {
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  text-transform: none;
+}
+
+body:not(.light-mode) h1,
+body:not(.light-mode) h2,
+body:not(.light-mode) h3 { color: var(--txt-principal); }
+
+/* Títulos dos cards: menos gritantes (nada em CAIXA ALTA) */
+.card h2, .card h3, .chart-card h2, .chart-card h3,
+.wallet-card h2, .wallet-card h3,
+section header h2, section header h3 {
+  text-transform: none !important;
+  letter-spacing: -0.2px !important;
+  font-size: 1.15rem;
+}
+
+/* ---------- Cards: planos, borda fina, sem brilho ---------- */
+.card, .chart-card, .wallet-card, .card-historico, .card-valor,
+.modal-content, .confirm-card, .bottom-panel, .metas-modal-card,
+.fixed-bills-card, #chat-card,
+body.light-mode .card, body.light-mode .chart-card, body.light-mode .wallet-card,
+body.light-mode .card-historico, body.light-mode .card-valor,
+body.light-mode .modal-content, body.light-mode .confirm-card,
+body.light-mode .bottom-panel, body.light-mode #chat-card {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---------- Cabeçalho ---------- */
+.dashboard-header,
+body.light-mode .dashboard-header {
+  background: var(--bg-color) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.brand-group,
+.brand-group:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.brand-info h1 { font-size: 22px; font-weight: 600; color: var(--txt-principal) !important; }
+.current-date { color: var(--txt-secundario) !important; }
+
+.main-nav button,
+body.light-mode .main-nav button {
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--txt-secundario) !important;
+  background: transparent !important;
+}
+.main-nav button.active,
+body.light-mode .main-nav button.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent-hover) !important;
+}
+body:not(.light-mode) .main-nav button.active { color: var(--accent) !important; }
+
+/* Saldo e mês: simples, com borda */
+#header-saldo-badge,
+#header-saldo-badge:hover,
+.month-bubble,
+.btn-logout,
+body.light-mode .btn-logout {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+  color: var(--txt-principal) !important;
+  backdrop-filter: none !important;
+}
+#header-saldo-badge strong { color: var(--txt-principal) !important; }
+.btn-logout { color: var(--txt-secundario) !important; }
+.btn-logout:hover { color: var(--despesa) !important; border-color: var(--despesa) !important; }
+
+/* ---------- Botões ---------- */
+/* Ações principais: terracota sólido */
+.btn-save, .btn-neon, .btn-salvar, .wallet-invoice-btn, .fixed-bill-pay,
+#modal-ajuste-saldo .btn-salvar, #chat-enviar, body.light-mode #chat-enviar,
+.invoice-tab-btn.active {
+  background: var(--accent) !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: none !important;
+  font-weight: 700;
+}
+.btn-save:hover, .btn-neon:hover, .btn-salvar:hover,
+.wallet-invoice-btn:hover, .fixed-bill-pay:hover { background: var(--accent-hover) !important; }
+
+/* Atalhos Receita / Despesa / Caixinha / Menu: cartões claros com cor só no ícone */
+.action-pill, .alerts-wrapper .bell-btn, .alerts-wrapper .events-btn,
+.tx-desktop-actions .action-pill {
+  background: var(--card-bg) !important;
+  background-image: none !important;
+  color: var(--txt-principal) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+.action-pill:hover, .bell-btn:hover, .events-btn:hover {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+.action-income i, .btn-income .action-icon { color: var(--receita) !important; }
+.action-expense i, .btn-expense .action-icon { color: var(--despesa) !important; }
+.action-goal i, .btn-caixinha .action-icon { color: var(--caixinha) !important; }
+
+.action-card {
+  background: var(--card-bg) !important;
+  background-image: none !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+  color: var(--txt-principal) !important;
+}
+.action-card strong { color: var(--txt-principal) !important; }
+.action-card small  { color: var(--txt-secundario) !important; }
+
+/* ---------- Campos ---------- */
+input, select, textarea,
+body.light-mode input, body.light-mode select, body.light-mode textarea {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--txt-principal) !important;
+  box-shadow: none !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+  outline: none;
+}
+input::placeholder, textarea::placeholder { color: var(--txt-secundario) !important; opacity: .8; }
+
+/* ---------- Navegação do celular ---------- */
+.mobile-bottom-nav,
+body.light-mode .mobile-bottom-nav {
+  background: var(--card-bg) !important;
+  border-top: 1px solid var(--border-color) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.bottom-nav-btn { color: var(--txt-secundario) !important; font-weight: 600; }
+.bottom-nav-btn.active, .bottom-nav-btn:hover { color: var(--accent) !important; }
+
+/* ---------- Transações: lista limpa ---------- */
+.tx-item { border-radius: var(--radius-sm); }
+.tx-item:hover, body.light-mode .tx-item:hover { background: var(--accent-soft) !important; }
+.tx-desc { font-weight: 600; }
+
+/* Valores: verde = entrou, tijolo = saiu */
+.tx-valor.income, .tx-valor.receita, .tx-amount.income, .valor-receita { color: var(--receita) !important; }
+.tx-valor.expense, .tx-valor.despesa, .tx-amount.expense, .valor-despesa { color: var(--despesa) !important; }
+
+/* Estados "tudo certo": verde oliva (e não mais terracota) */
+.wallet-kpi-success, .event-urgency.ok, .meta-pct-ok, .saude--verde,
+.wallet-due-badge.success, .wallet-paid-badge, .invoice-paid-alert,
+.invoice-installment-badge.done, .fixed-bill-paid, .comp-diff--down,
+.toast-success .toast-icon, .auth-message.success {
+  color: var(--receita) !important;
+  background: rgba(120, 140, 93, 0.14) !important;
+  border-color: rgba(120, 140, 93, 0.3) !important;
+}
+.fixed-bill-paid { background: transparent !important; }
+
+/* Selos e contadores */
+.alert-badge, .events-badge { background: var(--accent) !important; color: #fff !important; }
+
+/* ---------- Login ---------- */
+.auth-overlay { background: var(--bg-color) !important; }
+.auth-header img { filter: none !important; }
+
+/* ---------- Chat ---------- */
+.msg-usuario, body.light-mode .msg-usuario {
+  background: var(--accent) !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+.msg-assistente, body.light-mode .msg-assistente {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--txt-principal) !important;
+}
+
+/* ---------- Respiro: mais espaço entre os blocos ---------- */
+.tab-section { gap: 20px; }
+.card, .chart-card, .wallet-card { padding: 22px; }
+@media (max-width: 640px) {
+  .card, .chart-card, .wallet-card { padding: 18px; }
+}
+
+/* Barras de progresso mais finas e suaves */
+.progress-bar, .meta-bar, .bar-track { border-radius: 999px; }
+
+/* Sem animações chamativas */
+* { text-shadow: none !important; }
+
+/* Menu: texto legível nos dois temas */
+body.light-mode #menu-panel .menu-option-btn,
+body.light-mode #menu-panel .menu-option-btn span,
+body.light-mode #menu-panel .menu-option-btn p,
+body.light-mode #menu-panel .menu-option-btn div,
+body.light-mode #menu-panel h3,
+body.light-mode #menu-panel strong { color: var(--txt-principal) !important; }
+body.light-mode #menu-panel .menu-option-btn small { color: var(--txt-secundario) !important; }
+
+/* =========================================================
+   TEMA CLARO — componentes que só tinham versão escura
+========================================================= */
+body.light-mode .wallet-kpi-box,
+body.light-mode .wallet-panel,
+body.light-mode .alert-drawer,
+body.light-mode .despesa-cat-items,
+body.light-mode .fixed-bills-add,
+body.light-mode .config-ia-card,
+body.light-mode .chat-input-box,
+body.light-mode .auth-card,
+body.light-mode .btn-scroll-bottom,
+body.light-mode .metas-modal-card,
+body.light-mode #modal-registro .modal-content,
+body.light-mode #modal-cartao .modal-content,
+body.light-mode #modal-editar-nome .modal-content,
+body.light-mode #modal-editar-transacao .modal-content {
+  background: #fff !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+body.light-mode .main-nav ul { background: transparent !important; }
+
+body.light-mode .wallet-kpi-box strong,
+body.light-mode .wallet-panel-header h4,
+body.light-mode .despesa-cat-toggle strong,
+body.light-mode #tab-transacoes .tx-desc,
+body.light-mode #tab-transacoes b,
+body.light-mode #tab-transacoes strong,
+body.light-mode .tx-desc {
+  color: var(--txt-principal) !important;
+}
+body.light-mode .wallet-kpi-box small,
+body.light-mode .wallet-kpi-box span,
+body.light-mode .wallet-panel-header span,
+body.light-mode .tx-meta,
+body.light-mode #tab-transacoes .tx-meta {
+  color: var(--txt-secundario) !important;
+}
+body.light-mode .wallet-kpi-box { border-color: var(--border-color) !important; }
+
+body.light-mode .wallet-add-btn,
+body.light-mode .wallet-details-toggle,
+body.light-mode .fixed-bills-add,
+body.light-mode .btn-add {
+  background: #fff !important;
+  color: var(--txt-principal) !important;
+  border: 1px solid var(--border-color) !important;
+}
+body.light-mode .filtro-bloco-btn { color: var(--txt-secundario) !important; background: #fff !important; border: 1px solid var(--border-color) !important; }
+body.light-mode .filtro-bloco-btn.active { color: var(--accent-hover) !important; background: var(--accent-soft) !important; border-color: var(--accent) !important; }
+.events-badge, .alert-badge { color: #fff !important; }
+
+/* Valores com tom suave demais em fundo claro */
+body.light-mode .tx-val--income { color: #5E7344 !important; }
+body.light-mode .tx-val--expense { color: var(--despesa) !important; }
+body.light-mode .tx-val--goal { color: #4F7FB0 !important; }
+
+/* Cartões da carteira: paleta quente, texto sempre branco */
+.card-color-0 { background: linear-gradient(135deg, #D97757, #C6613F) !important; border: 0 !important; }
+.card-color-1 { background: linear-gradient(135deg, #788C5D, #5F7247) !important; border: 0 !important; }
+.card-color-2 { background: linear-gradient(135deg, #6A9BCC, #4F7FB0) !important; border: 0 !important; }
+.card-color-3 { background: linear-gradient(135deg, #3D3D3A, #141413) !important; border: 0 !important; }
+.card-color-4 { background: linear-gradient(135deg, #D4A27F, #B8865F) !important; border: 0 !important; }
+.card-color-5 { background: linear-gradient(135deg, #87867F, #5E5D59) !important; border: 0 !important; }
+.card-color-6 { background: linear-gradient(135deg, #9A6B8C, #7A4F6E) !important; border: 0 !important; }
+.card-color-7 { background: linear-gradient(135deg, #C4554D, #A3413A) !important; border: 0 !important; }
+.card-dot-0 { background: #D97757 !important; } .card-dot-1 { background: #788C5D !important; }
+.card-dot-2 { background: #6A9BCC !important; } .card-dot-3 { background: #3D3D3A !important; }
+.card-dot-4 { background: #D4A27F !important; } .card-dot-5 { background: #87867F !important; }
+.card-dot-6 { background: #9A6B8C !important; } .card-dot-7 { background: #C4554D !important; }
+body.light-mode .wallet-credit-card,
+body.light-mode .wallet-credit-card *,
+.wallet-credit-card, .wallet-credit-card * { color: #fff !important; }
+.wallet-credit-card small { opacity: .85; }
+.wallet-credit-card .wallet-invoice-btn { background: rgba(255,255,255,.22) !important; border: 1px solid rgba(255,255,255,.35) !important; }
+
+/* =========================================================
+   CELULAR — nada cortado nas laterais
+========================================================= */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, canvas, svg, video { max-width: 100%; }
+
+@media (max-width: 768px) {
+  .dashboard-container { padding-left: 16px !important; padding-right: 16px !important; }
+  .tab-section, .tab-section > * { min-width: 0; max-width: 100%; }
+  .header-container, .header-actions, .brand-group { min-width: 0; max-width: 100%; }
+  .header-actions { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .brand-info { min-width: 0; }
+  .brand-info h1, .current-date { white-space: normal; overflow-wrap: anywhere; }
+  .tx-item { gap: 10px; }
+  .tx-info { min-width: 0; flex: 1; }
+  .tx-desc, .tx-meta { overflow-wrap: anywhere; word-break: break-word; }
+  .tx-right { flex-shrink: 0; }
+  .card, .chart-card, .wallet-card, .card-historico, .card-valor { max-width: 100%; }
+  /* carrossel de cartões: um cartão cabe inteiro e o próximo aparece só um pouquinho */
+  .wallet-cards-list { margin: 0 -4px; padding-left: 4px !important; padding-right: 16px !important; scroll-padding-left: 4px; }
+  .wallet-credit-card { flex: 0 0 min(260px, 78%) !important; min-width: 0 !important; max-width: none !important; }
+  /* painéis que abrem na tela: sempre dentro da largura */
+  .alert-drawer-wrap, .events-drawer-wrap { width: calc(100vw - 32px) !important; max-width: 360px; left: 0 !important; }
+  .modal-content, .confirm-card { max-width: calc(100vw - 24px) !important; }
+}
+@media (max-width: 400px) {
+  h1, .brand-info h1 { font-size: 20px !important; }
+  .action-pill { padding-left: 12px; padding-right: 12px; }
+}
+
+body.light-mode .events-badge, body.light-mode .alert-badge { color: #fff !important; }
+
+/* Botões de editar/excluir da lista: discretos */
+.btn-edit-tx, .tx-delete,
+body.light-mode .btn-edit-tx, body.light-mode .tx-delete {
+  background: transparent !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--txt-secundario) !important;
+}
+.btn-edit-tx:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+.tx-delete:hover { border-color: var(--despesa) !important; color: var(--despesa) !important; background: rgba(196,85,77,.08) !important; }

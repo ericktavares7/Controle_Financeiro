@@ -17,8 +17,8 @@
 }
 
 .chart-card {
-  background: #0f172a;
-  border: 1px solid #1e2d40;
+  background: #1f1e1b;
+  border: 1px solid #3a3935;
   border-radius: 20px;
   padding: 24px;
   width: 100%;
@@ -30,7 +30,7 @@
 /* Título */
 .chart-card h3 {
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: #B0AEA5;
   text-transform: uppercase;
   letter-spacing: 1px;
   margin: 0;
@@ -116,7 +116,7 @@
 
 .bar-info span {
   font-size: 14px;
-  color: #cbd5e1;
+  color: #D1CFC5;
 }
 
 .bar-info b {
@@ -176,7 +176,7 @@
 
 .donut-legenda-nome {
   font-size: 13px;
-  color: #94a3b8;
+  color: #B0AEA5;
   flex: 1;
 }
 
@@ -188,7 +188,7 @@
 
 .donut-legenda-perc {
   font-size: 11px;
-  color: #64748b;
+  color: #87867F;
   min-width: 32px;
   text-align: right;
 }
@@ -215,7 +215,7 @@
 .comp-label {
   font-size: 13px;
   font-weight: 700;
-  color: #cbd5e1;
+  color: #D1CFC5;
 }
 
 .comp-diff {
@@ -226,18 +226,18 @@
 }
 
 .comp-diff--up {
-  background: rgba(255, 107, 53, 0.12);
-  color: #FF6B35;
+  background: rgba(196,85,77, 0.12);
+  color: #C4554D;
 }
 
 .comp-diff--down {
-  background: rgba(0, 255, 178, 0.12);
-  color: #00FFB2;
+  background: rgba(217,119,87, 0.12);
+  color: #D97757;
 }
 
 .comp-diff--eq {
   background: rgba(148, 163, 184, 0.1);
-  color: #94a3b8;
+  color: #B0AEA5;
 }
 
 .comp-bars {
@@ -254,7 +254,7 @@
 
 .comp-bar-hint {
   font-size: 10px;
-  color: #64748b;
+  color: #87867F;
   min-width: 26px;
 }
 
@@ -279,7 +279,7 @@
 .comp-bar-val {
   font-size: 11px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #B0AEA5;
   min-width: 80px;
   text-align: right;
 }

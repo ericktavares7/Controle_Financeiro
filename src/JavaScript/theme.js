@@ -30,7 +30,7 @@ export async function alternarTema() {
 
 export function carregarTemaLocal() {
   const temaSalvo =
-    localStorage.getItem('theme') || 'dark';
+    localStorage.getItem('theme') || 'light';
 
   aplicarTema(temaSalvo);
 }
