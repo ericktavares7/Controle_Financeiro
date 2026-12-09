@@ -628,3 +628,16 @@ body .alert-dot.info { background: var(--info) !important; box-shadow: 0 0 0 4px
 body .alert-chip.info, body.light-mode .alert-chip.info, body.light-mode .alert-chip.info * {
   background: var(--info) !important; color: #fff !important; border-color: transparent !important;
 }
+
+/* Celular: o seletor de mês abre centralizado sob o cabeçalho (não cortado na lateral) */
+@media (max-width: 768px) {
+  body .dashboard-header .month-picker-wrapper { position: static !important; }
+  body .dashboard-header .month-picker-modal {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important; right: 0 !important;
+    margin: 0 auto !important;
+    width: min(320px, calc(100vw - 32px)) !important;
+    transform-origin: top center;
+  }
+}
