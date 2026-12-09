@@ -67,27 +67,77 @@ export function iniciarMonthPicker() {
     `;
   }
 
+  // meses (do ano exibido) que têm lançamentos: ganham um pontinho
+  function mesesComDados(ano) {
+    const set = new Set();
+
+    (window.transactions || []).forEach(t => {
+      const d = t.createdAt?.toDate
+        ? t.createdAt.toDate()
+        : new Date(t.createdAt);
+
+      if (!isNaN(d) && d.getFullYear() === ano) set.add(d.getMonth());
+    });
+
+    return set;
+  }
+
   function renderMonthPicker() {
     if (!monthYearLabel) return;
 
     monthYearLabel.textContent = pickerYear;
 
     const valorAtual = filtroMes.value;
+    const hoje = new Date();
+    const comDados = mesesComDados(pickerYear);
 
     monthsGrid.innerHTML = mesesPicker.map((nome, index) => {
       const value = `${pickerYear}-${index}`;
+      const ehHoje =
+        pickerYear === hoje.getFullYear() && index === hoje.getMonth();
 
       return `
         <button
           type="button"
-          class="month-item ${value === valorAtual ? 'active' : ''}"
+          class="month-item ${value === valorAtual ? 'active' : ''} ${ehHoje ? 'is-today' : ''} ${comDados.has(index) ? 'has-data' : ''}"
           data-value="${value}"
+          aria-label="${nome} ${pickerYear}${ehHoje ? ' (mês atual)' : ''}"
         >
           ${nome}
         </button>
       `;
     }).join('');
   }
+
+  function selecionarMes(value) {
+    if (!Array.from(filtroMes.options).some(o => o.value === value)) {
+      const [ano, mes] = value.split('-').map(Number);
+      const nomeMes = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][mes];
+      const option = new Option(`${nomeMes} ${ano}`, value);
+      filtroMes.appendChild(option);
+    }
+
+    filtroMes.value = value;
+    atualizarTextoBotaoMes();
+
+    filtroMes.dispatchEvent(new Event('change'));
+
+    if (window.meuGrafico && window.transactions?.length) {
+      window.atualizarGrafico(window.meuGrafico, window.transactions);
+    }
+
+    monthModal.classList.remove('active');
+  }
+
+  document.getElementById('month-today')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const hoje = new Date();
+    pickerYear = hoje.getFullYear();
+    selecionarMes(`${pickerYear}-${hoje.getMonth()}`);
+  });
 
   atualizarTextoBotaoMes();
   renderMonthPicker();
@@ -127,26 +177,7 @@ export function iniciarMonthPicker() {
     const btn = e.target.closest('.month-item');
     if (!btn) return;
 
-    const value = btn.dataset.value;
-
-    if (!Array.from(filtroMes.options).some(o => o.value === value)) {
-      const [ano, mes] = value.split('-').map(Number);
-      const nomeMes = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][mes];
-      const option = new Option(`${nomeMes} ${ano}`, value);
-      filtroMes.appendChild(option);
-    }
-
-    filtroMes.value = value;
-    atualizarTextoBotaoMes();
-
-    filtroMes.dispatchEvent(new Event('change'));
-
-    if (window.meuGrafico && window.transactions?.length) {
-      window.atualizarGrafico(window.meuGrafico, window.transactions);
-    }
-
-    monthModal.classList.remove('active');
+    selecionarMes(btn.dataset.value);
   });
 
   document.addEventListener('click', (e) => {

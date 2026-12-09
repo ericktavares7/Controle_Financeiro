@@ -1,0 +1,141 @@
+/* =========================================================
+   Calendários — seletor de mês e calendário de vencimentos
+========================================================= */
+
+/* ---------- Seletor de mês ---------- */
+body .month-picker-modal {
+  width: 300px;
+  transform: translateY(8px) scale(.98);
+  transform-origin: top left;
+}
+body .month-picker-modal.active { transform: translateY(0) scale(1); }
+
+body .month-picker-card {
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 18px 48px rgba(20, 20, 19, .18);
+}
+
+body .month-picker-header {
+  margin-bottom: 14px;
+  padding: 4px;
+  background: var(--soft, rgba(127,127,127,.1));
+  border-radius: 16px;
+}
+body .month-picker-header strong {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--txt-principal);
+}
+body .month-nav-btn {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--txt-principal) !important;
+  display: grid; place-items: center; font-size: 15px;
+}
+body .month-nav-btn:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+
+body .months-grid { gap: 8px; }
+body .month-item {
+  position: relative;
+  height: 46px;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--txt-principal);
+  border: 1px solid transparent;
+  font-weight: 700;
+}
+body .month-item:hover { background: var(--accent-soft); color: var(--accent-hover, var(--accent)); }
+body .month-item.is-today { border-color: var(--accent); }
+body .month-item.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 6px 16px rgba(217, 119, 87, .35);
+}
+/* pontinho: mês com lançamentos */
+body .month-item.has-data::after {
+  content: '';
+  position: absolute; left: 50%; bottom: 6px;
+  width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 50%; background: var(--accent);
+}
+body .month-item.active.has-data::after { background: #fff; }
+
+.month-today-btn {
+  width: 100%; margin-top: 12px; padding: 11px;
+  border: 1px dashed var(--border-color); border-radius: 14px;
+  background: transparent; color: var(--txt-secundario);
+  font-weight: 700; font-size: 13px; cursor: pointer; transition: .2s;
+}
+.month-today-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+@media (max-width: 480px) {
+  body .month-picker-modal { width: min(300px, calc(100vw - 32px)); }
+}
+
+/* ---------- Calendário de vencimentos ---------- */
+.cal { margin: 4px 0 18px; }
+.cal-head {
+  display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px;
+}
+.cal-head strong { font-family: var(--font-title); font-size: 20px; font-weight: 600; color: var(--txt-principal); }
+.cal-head span { color: var(--txt-secundario); font-weight: 700; font-size: 13px; }
+
+.cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-week span {
+  text-align: center; font-size: 11px; font-weight: 800;
+  color: var(--txt-secundario); padding: 4px 0; letter-spacing: .4px;
+}
+
+.cal-day {
+  position: relative; aspect-ratio: 1 / 1; min-height: 38px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 12px; background: transparent;
+  font-size: 13px; font-weight: 700; color: var(--txt-principal);
+  transition: background .15s;
+}
+.cal-day b { font-weight: 700; line-height: 1; }
+.cal-day.cal-empty { pointer-events: none; }
+.cal-day:not(.cal-empty):hover { background: var(--accent-soft); }
+
+.cal-dots { display: flex; gap: 2px; height: 5px; }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; display: block; }
+
+/* hoje */
+.cal-today { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* dia de vencimento: cor pela urgência */
+body .cal-due, body .cal-due b { color: #fff !important; }
+.cal-day.cal-due.cal-success { background: var(--success, #22A559); }
+.cal-day.cal-due.cal-warning { background: var(--warning, #E48A05); }
+.cal-day.cal-due.cal-danger  { background: var(--danger, #E5303F); }
+.cal-day.cal-due:hover { filter: brightness(1.08); }
+.cal-due .cal-dot { box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); }
+
+/* fechamento da fatura: tracinho embaixo */
+.cal-close:not(.cal-due)::after {
+  content: ''; position: absolute; bottom: 5px; left: 28%; right: 28%;
+  height: 3px; border-radius: 3px; background: var(--info, #3B82F6);
+}
+.cal-close.cal-due::after {
+  content: ''; position: absolute; bottom: 4px; left: 30%; right: 30%;
+  height: 2px; border-radius: 2px; background: rgba(255,255,255,.85);
+}
+
+.cal-legend {
+  display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px;
+  font-size: 12px; color: var(--txt-secundario); font-weight: 600;
+}
+.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-key { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.cal-key-due { background: var(--success, #22A559); }
+.cal-key-close { background: var(--info, #3B82F6); height: 4px; border-radius: 3px; }
+.cal-key-today { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* lista de vencimentos abaixo do calendário */
+.wallet-due-item { border-radius: var(--radius-sm, 12px); }
