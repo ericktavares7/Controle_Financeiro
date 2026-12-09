@@ -187,6 +187,22 @@ export function atualizarDashboard() {
   }
 
 
+  // Quanto está guardado em caixinhas (todas, já descontando o que foi gasto delas)
+  const totalCaixinhas = (window.transactions || [])
+    .filter(t => t.type === 'goal')
+    .reduce((acc, t) => acc + getSaldoCaixinha(t), 0);
+
+  const caixinhasEl = document.getElementById('caixinhas-total-header');
+  if (caixinhasEl) caixinhasEl.textContent = formatBRL(totalCaixinhas);
+
+  const caixinhasBadge = document.getElementById('header-caixinhas-badge');
+  if (caixinhasBadge && !caixinhasBadge.dataset.listenerAttached) {
+    caixinhasBadge.dataset.listenerAttached = 'true';
+    caixinhasBadge.addEventListener('click', () => {
+      document.querySelector('.tab-btn[data-tab="transacoes"]')?.click();
+    });
+  }
+
   atualizarInsightSaldo(select, rec, desImpactoSaldo, res);
   atualizarInsightsTopo({ rec: baseReceitaMetas, desImpactoSaldo, res, lazer });
   atualizarMetasIA(baseReceitaMetas, des, res, lazer, dadosExibicao);
