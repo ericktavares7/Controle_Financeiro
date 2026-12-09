@@ -3,7 +3,8 @@ export function abrirConfirmacaoSimples({
   text = 'Essa ação não poderá ser desfeita.',
   confirmText = 'Confirmar',
   cancelText = 'Cancelar',
-  onConfirm
+  onConfirm,
+  onCancel
 }) {
   const modal = document.getElementById('modal-confirmacao');
   const titleEl = document.getElementById('confirm-title');
@@ -34,6 +35,7 @@ export function abrirConfirmacaoSimples({
   };
 
   btnSecondary.onclick = () => {
+    onCancel?.();
     fecharConfirmacao();
   };
 

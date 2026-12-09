@@ -24,10 +24,23 @@ import {
   signOut
 } from 'firebase/auth';
 
+import {
+  biometriaDisponivel,
+  biometriaAtiva,
+  biometriaRecusada,
+  recusarBiometria,
+  ativarBiometria,
+  desativarBiometria,
+  deveBloquear,
+  marcarLiberado,
+  mostrarBloqueio
+} from './biometric.js';
+
 let unsubscribeTransactions = null;
 let unsubscribeInvoicePayments = null;
 let unsubscribeFixedBills = null;
 let contasFixasIniciadas = false;
+let loginManual = false;
 
 function showAuthMessage(message, type = 'error') {
   const container = document.getElementById('auth-message');
@@ -73,6 +86,19 @@ export function iniciarAuth() {
 
   const loginForm = document.getElementById('auth-form');
 
+  // 👁 mostrar / ocultar senha
+  const senhaInput = document.getElementById('auth-password');
+  const btnOlho = document.getElementById('toggle-password');
+
+  btnOlho?.addEventListener('click', () => {
+    const mostrar = senhaInput.type === 'password';
+    senhaInput.type = mostrar ? 'text' : 'password';
+    btnOlho.classList.toggle('on', mostrar);
+    btnOlho.setAttribute('aria-pressed', String(mostrar));
+    btnOlho.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    senhaInput.focus();
+  });
+
   loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -88,6 +114,8 @@ export function iniciarAuth() {
       <span class="auth-loader"></span>
     `;
 
+    loginManual = true;
+
     try {
       if (isRegister) {
         await register(nome, sobrenome, email, senha);
@@ -96,6 +124,10 @@ export function iniciarAuth() {
       }
     } catch (err) {
       console.error(err);
+      loginManual = false;
+
+      // volta a senha a ficar oculta
+      if (senhaInput && senhaInput.type === 'text') btnOlho?.click();
 
       let msg = 'Erro ao autenticar.';
 
@@ -303,19 +335,40 @@ observeAuthState((user) => {
       window.updateUserHeader(user);
     }
 
-    if (authContainer) {
-      authContainer?.classList.add('fade-out');
+    const revelarApp = () => {
+      if (authContainer) {
+        authContainer?.classList.add('fade-out');
 
-      setTimeout(() => {
-        authContainer.style.display = 'none';
-      }, 300);
+        setTimeout(() => {
+          authContainer.style.display = 'none';
+        }, 300);
+      }
+
+      if (app) {
+        app.style.display = 'block';
+      }
+
+      document.body.classList.add('logged-in');
+    };
+
+    if (loginManual) {
+      // acabou de digitar e-mail e senha: não precisa pedir a digital
+      loginManual = false;
+      marcarLiberado(user.uid);
+      revelarApp();
+      ofertarBiometria(user);
+    } else if (deveBloquear(user.uid)) {
+      // já tem digital cadastrada neste aparelho: pede para confirmar
+      mostrarBloqueio({
+        user,
+        onLiberar: revelarApp,
+        onUsarSenha: () => logOut()
+      });
+    } else {
+      revelarApp();
     }
 
-    if (app) {
-      app.style.display = 'block';
-    }
-
-    document.body.classList.add('logged-in');
+    atualizarMenuBiometria(user);
 
     if (location.hash !== '#app') {
       history.pushState({ app: true }, '', '#app');
@@ -402,3 +455,82 @@ observeAuthState((user) => {
     }
   }
 });
+
+/* =========================================
+   ENTRADA COM DIGITAL (menu + convite)
+========================================= */
+async function atualizarMenuBiometria(user) {
+  const btn = document.getElementById('menu-biometria');
+  const status = document.getElementById('menu-biometria-status');
+
+  if (!btn || !user) return;
+
+  const disponivel = await biometriaDisponivel();
+  btn.classList.toggle('hidden', !disponivel);
+
+  if (status) {
+    status.textContent = biometriaAtiva(user.uid)
+      ? 'Ativada neste aparelho'
+      : 'Desativada neste aparelho';
+  }
+}
+
+async function ofertarBiometria(user) {
+  if (biometriaAtiva(user.uid) || biometriaRecusada(user.uid)) return;
+  if (!(await biometriaDisponivel())) return;
+
+  window.abrirConfirmacaoSimples?.({
+    title: 'Entrar com a digital?',
+    text: 'Da próxima vez você abre o app só com a sua digital, sem digitar a senha.',
+    confirmText: 'Ativar',
+    cancelText: 'Agora não',
+    onConfirm: () => ativarDigital(user),
+    onCancel: () => recusarBiometria(user.uid)
+  });
+}
+
+async function ativarDigital(user) {
+  try {
+    await ativarBiometria(user);
+
+    window.showToast?.({
+      type: 'success',
+      title: 'Digital ativada',
+      message: 'Na próxima vez, entre com a sua digital.'
+    });
+  } catch (err) {
+    console.error(err);
+
+    window.showToast?.({
+      type: 'error',
+      title: 'Não foi possível ativar',
+      message: 'Confirme a digital quando o celular pedir.'
+    });
+  }
+
+  atualizarMenuBiometria(user);
+}
+
+export async function alternarBiometria() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  window.fecharBottomPanels?.();
+
+  if (biometriaAtiva(user.uid)) {
+    desativarBiometria(user.uid);
+
+    window.showToast?.({
+      type: 'success',
+      title: 'Digital desativada',
+      message: 'O app volta a abrir sem pedir a digital.'
+    });
+
+    atualizarMenuBiometria(user);
+    return;
+  }
+
+  await ativarDigital(user);
+}
+
+window.alternarBiometria = alternarBiometria;

@@ -435,3 +435,43 @@ body #tab-transacoes .tx-val--expense, body #tab-transacoes #total-despesas-list
 body #tab-transacoes .btn-despesa h2, body #tab-transacoes .despesa-cat-total,
 body #tab-transacoes .titulo-despesas strong { color: var(--danger) !important; }
 body #tab-transacoes .tx-val--goal, body #tab-transacoes #total-caixinhas-lista { color: var(--info) !important; }
+
+/* =========================================================
+   LOGIN — olhinho da senha e entrada com digital
+========================================================= */
+.password-field { position: relative; }
+.password-field input { padding-right: 52px !important; }
+.password-toggle {
+  position: absolute; top: 0; right: 0; height: 100%; width: 50px;
+  display: grid; place-items: center;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  color: var(--txt-secundario); cursor: pointer; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.password-toggle:hover, .password-toggle.on { color: var(--accent); }
+.password-toggle .eye-closed { display: none; }
+.password-toggle.on .eye-open { display: none; }
+.password-toggle.on .eye-closed { display: block; }
+.password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.bio-lock {
+  position: fixed; inset: 0; z-index: 10000000;
+  background: var(--bg-color); display: grid; place-items: center; padding: 24px;
+}
+.bio-card { width: 100%; max-width: 360px; text-align: center; }
+.bio-logo { width: 56px; height: 56px; border-radius: 14px; margin-bottom: 14px; }
+.bio-card h2 { margin: 0 0 6px; font-size: 26px; }
+.bio-card p { margin: 0 0 26px; color: var(--txt-secundario); font-size: 14px; }
+.bio-card p.bio-erro { color: var(--danger); font-weight: 700; }
+.bio-btn {
+  width: 96px; height: 96px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; margin: 0 auto 22px;
+  transition: transform .15s, background .15s;
+}
+.bio-btn:hover { background: var(--accent); color: #fff; }
+.bio-btn:active { transform: scale(.94); }
+.bio-link { background: none; border: 0; color: var(--txt-secundario); font-weight: 700; cursor: pointer; text-decoration: underline; padding: 8px; }
+body .bio-card h2, body .bio-card h2 span { color: var(--txt-principal) !important; }
+body .bio-card p { color: var(--txt-secundario) !important; }
+body .bio-card p.bio-erro { color: var(--danger) !important; }
+body .bio-link { color: var(--txt-secundario) !important; }
