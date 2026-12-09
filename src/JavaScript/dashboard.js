@@ -424,7 +424,7 @@ function atualizarMetasIA(receita, despesa = 0, reserva = 0, lazer = 0, dadosExi
   container.innerHTML = `
     ${montarLinha({ nome: 'Essenciais', percentual: regra.essencial, usado: essencialReal, ideal: essencialIdeal, cor: essencialReal > essencialIdeal ? '#C4554D' : '#788C5D', tipo: 'limite', subcats: montarSubcategorias(dadosExibicao, 'essencial') })}
     ${montarLinha({ nome: 'Reserva', percentual: regra.reserva, usado: reserva, ideal: reservaIdeal, cor: '#6A9BCC', tipo: 'objetivo', subcats: montarSubcategorias(dadosExibicao, 'reserva') })}
-    ${montarLinha({ nome: 'Lazer', percentual: regra.lazer, usado: lazer, ideal: lazerIdeal, cor: lazer > lazerIdeal ? '#C4554D' : '#D4A27F', tipo: 'limite', subcats: montarSubcategorias(dadosExibicao, 'lazer') })}
+    ${montarLinha({ nome: 'Lazer', percentual: regra.lazer, usado: lazer, ideal: lazerIdeal, cor: lazer > lazerIdeal ? '#C4554D' : '#B8865F', tipo: 'limite', subcats: montarSubcategorias(dadosExibicao, 'lazer') })}
   `;
 }
 

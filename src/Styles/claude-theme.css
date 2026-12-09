@@ -258,3 +258,122 @@ body.light-mode #menu-panel .menu-option-btn div,
 body.light-mode #menu-panel h3,
 body.light-mode #menu-panel strong { color: var(--txt-principal) !important; }
 body.light-mode #menu-panel .menu-option-btn small { color: var(--txt-secundario) !important; }
+
+/* =========================================================
+   TEMA CLARO — componentes que só tinham versão escura
+========================================================= */
+body.light-mode .wallet-kpi-box,
+body.light-mode .wallet-panel,
+body.light-mode .alert-drawer,
+body.light-mode .despesa-cat-items,
+body.light-mode .fixed-bills-add,
+body.light-mode .config-ia-card,
+body.light-mode .chat-input-box,
+body.light-mode .auth-card,
+body.light-mode .btn-scroll-bottom,
+body.light-mode .metas-modal-card,
+body.light-mode #modal-registro .modal-content,
+body.light-mode #modal-cartao .modal-content,
+body.light-mode #modal-editar-nome .modal-content,
+body.light-mode #modal-editar-transacao .modal-content {
+  background: #fff !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+body.light-mode .main-nav ul { background: transparent !important; }
+
+body.light-mode .wallet-kpi-box strong,
+body.light-mode .wallet-panel-header h4,
+body.light-mode .despesa-cat-toggle strong,
+body.light-mode #tab-transacoes .tx-desc,
+body.light-mode #tab-transacoes b,
+body.light-mode #tab-transacoes strong,
+body.light-mode .tx-desc {
+  color: var(--txt-principal) !important;
+}
+body.light-mode .wallet-kpi-box small,
+body.light-mode .wallet-kpi-box span,
+body.light-mode .wallet-panel-header span,
+body.light-mode .tx-meta,
+body.light-mode #tab-transacoes .tx-meta {
+  color: var(--txt-secundario) !important;
+}
+body.light-mode .wallet-kpi-box { border-color: var(--border-color) !important; }
+
+body.light-mode .wallet-add-btn,
+body.light-mode .wallet-details-toggle,
+body.light-mode .fixed-bills-add,
+body.light-mode .btn-add {
+  background: #fff !important;
+  color: var(--txt-principal) !important;
+  border: 1px solid var(--border-color) !important;
+}
+body.light-mode .filtro-bloco-btn { color: var(--txt-secundario) !important; background: #fff !important; border: 1px solid var(--border-color) !important; }
+body.light-mode .filtro-bloco-btn.active { color: var(--accent-hover) !important; background: var(--accent-soft) !important; border-color: var(--accent) !important; }
+.events-badge, .alert-badge { color: #fff !important; }
+
+/* Valores com tom suave demais em fundo claro */
+body.light-mode .tx-val--income { color: #5E7344 !important; }
+body.light-mode .tx-val--expense { color: var(--despesa) !important; }
+body.light-mode .tx-val--goal { color: #4F7FB0 !important; }
+
+/* Cartões da carteira: paleta quente, texto sempre branco */
+.card-color-0 { background: linear-gradient(135deg, #D97757, #C6613F) !important; border: 0 !important; }
+.card-color-1 { background: linear-gradient(135deg, #788C5D, #5F7247) !important; border: 0 !important; }
+.card-color-2 { background: linear-gradient(135deg, #6A9BCC, #4F7FB0) !important; border: 0 !important; }
+.card-color-3 { background: linear-gradient(135deg, #3D3D3A, #141413) !important; border: 0 !important; }
+.card-color-4 { background: linear-gradient(135deg, #D4A27F, #B8865F) !important; border: 0 !important; }
+.card-color-5 { background: linear-gradient(135deg, #87867F, #5E5D59) !important; border: 0 !important; }
+.card-color-6 { background: linear-gradient(135deg, #9A6B8C, #7A4F6E) !important; border: 0 !important; }
+.card-color-7 { background: linear-gradient(135deg, #C4554D, #A3413A) !important; border: 0 !important; }
+.card-dot-0 { background: #D97757 !important; } .card-dot-1 { background: #788C5D !important; }
+.card-dot-2 { background: #6A9BCC !important; } .card-dot-3 { background: #3D3D3A !important; }
+.card-dot-4 { background: #D4A27F !important; } .card-dot-5 { background: #87867F !important; }
+.card-dot-6 { background: #9A6B8C !important; } .card-dot-7 { background: #C4554D !important; }
+body.light-mode .wallet-credit-card,
+body.light-mode .wallet-credit-card *,
+.wallet-credit-card, .wallet-credit-card * { color: #fff !important; }
+.wallet-credit-card small { opacity: .85; }
+.wallet-credit-card .wallet-invoice-btn { background: rgba(255,255,255,.22) !important; border: 1px solid rgba(255,255,255,.35) !important; }
+
+/* =========================================================
+   CELULAR — nada cortado nas laterais
+========================================================= */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, canvas, svg, video { max-width: 100%; }
+
+@media (max-width: 768px) {
+  .dashboard-container { padding-left: 16px !important; padding-right: 16px !important; }
+  .tab-section, .tab-section > * { min-width: 0; max-width: 100%; }
+  .header-container, .header-actions, .brand-group { min-width: 0; max-width: 100%; }
+  .header-actions { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .brand-info { min-width: 0; }
+  .brand-info h1, .current-date { white-space: normal; overflow-wrap: anywhere; }
+  .tx-item { gap: 10px; }
+  .tx-info { min-width: 0; flex: 1; }
+  .tx-desc, .tx-meta { overflow-wrap: anywhere; word-break: break-word; }
+  .tx-right { flex-shrink: 0; }
+  .card, .chart-card, .wallet-card, .card-historico, .card-valor { max-width: 100%; }
+  /* carrossel de cartões: um cartão cabe inteiro e o próximo aparece só um pouquinho */
+  .wallet-cards-list { margin: 0 -4px; padding-left: 4px !important; padding-right: 16px !important; scroll-padding-left: 4px; }
+  .wallet-credit-card { flex: 0 0 min(260px, 78%) !important; min-width: 0 !important; max-width: none !important; }
+  /* painéis que abrem na tela: sempre dentro da largura */
+  .alert-drawer-wrap, .events-drawer-wrap { width: calc(100vw - 32px) !important; max-width: 360px; left: 0 !important; }
+  .modal-content, .confirm-card { max-width: calc(100vw - 24px) !important; }
+}
+@media (max-width: 400px) {
+  h1, .brand-info h1 { font-size: 20px !important; }
+  .action-pill { padding-left: 12px; padding-right: 12px; }
+}
+
+body.light-mode .events-badge, body.light-mode .alert-badge { color: #fff !important; }
+
+/* Botões de editar/excluir da lista: discretos */
+.btn-edit-tx, .tx-delete,
+body.light-mode .btn-edit-tx, body.light-mode .tx-delete {
+  background: transparent !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--txt-secundario) !important;
+}
+.btn-edit-tx:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+.tx-delete:hover { border-color: var(--despesa) !important; color: var(--despesa) !important; background: rgba(196,85,77,.08) !important; }
