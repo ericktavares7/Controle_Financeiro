@@ -6,6 +6,7 @@ import '../Styles/chat.css';
 import '../Styles/transactions.css';
 import '../Styles/auth.css';
 import '../Styles/responsive.css';
+import '../Styles/claude-theme.css';
 
 import { state } from './state.js';
 import { formatBRL } from './utils.js';
@@ -246,10 +247,10 @@ function renderCategoriasGrafico(lista) {
 
         const cor =
           info.tipo === 'income'
-            ? '#00FFB2'
+            ? '#788C5D'
             : info.tipo === 'goal'
-              ? '#00D1FF'
-              : '#FF6B35';
+              ? '#6A9BCC'
+              : '#C4554D';
 
         return `
           <div class="category-bar-item" onclick="window.destacarCategoria('${cat}')">
