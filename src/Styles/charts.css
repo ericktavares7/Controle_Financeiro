@@ -226,8 +226,8 @@
 }
 
 .comp-diff--up {
-  background: rgba(196,85,77, 0.12);
-  color: #C4554D;
+  background: rgba(225,29,46, 0.12);
+  color: var(--danger);
 }
 
 .comp-diff--down {

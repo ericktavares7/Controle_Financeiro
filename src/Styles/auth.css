@@ -132,7 +132,7 @@
   border: none;
   border-radius: 14px;
 
-  background: linear-gradient(135deg, #D97757, #6A9BCC);
+  background: linear-gradient(135deg, #D97757, var(--info));
 
   color: #ffffff;
   font-size: 15px;

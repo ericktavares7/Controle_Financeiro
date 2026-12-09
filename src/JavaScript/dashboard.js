@@ -169,8 +169,8 @@ export function atualizarDashboard() {
 
     headerSaldo.style.color =
       saldoReal >= 0
-        ? '#788C5D'
-        : '#C4554D';
+        ? '#22A559'
+        : '#E5303F';
 
     headerSaldo.style.cursor = 'pointer';
 
@@ -422,9 +422,9 @@ function atualizarMetasIA(receita, despesa = 0, reserva = 0, lazer = 0, dadosExi
   atualizarSaudeFinanceira(essencialReal, essencialIdeal, lazer, lazerIdeal, reserva, reservaIdeal);
 
   container.innerHTML = `
-    ${montarLinha({ nome: 'Essenciais', percentual: regra.essencial, usado: essencialReal, ideal: essencialIdeal, cor: essencialReal > essencialIdeal ? '#C4554D' : '#788C5D', tipo: 'limite', subcats: montarSubcategorias(dadosExibicao, 'essencial') })}
-    ${montarLinha({ nome: 'Reserva', percentual: regra.reserva, usado: reserva, ideal: reservaIdeal, cor: '#6A9BCC', tipo: 'objetivo', subcats: montarSubcategorias(dadosExibicao, 'reserva') })}
-    ${montarLinha({ nome: 'Lazer', percentual: regra.lazer, usado: lazer, ideal: lazerIdeal, cor: lazer > lazerIdeal ? '#C4554D' : '#B8865F', tipo: 'limite', subcats: montarSubcategorias(dadosExibicao, 'lazer') })}
+    ${montarLinha({ nome: 'Essenciais', percentual: regra.essencial, usado: essencialReal, ideal: essencialIdeal, cor: essencialReal > essencialIdeal ? '#E5303F' : '#22A559', tipo: 'limite', subcats: montarSubcategorias(dadosExibicao, 'essencial') })}
+    ${montarLinha({ nome: 'Reserva', percentual: regra.reserva, usado: reserva, ideal: reservaIdeal, cor: '#3B82F6', tipo: 'objetivo', subcats: montarSubcategorias(dadosExibicao, 'reserva') })}
+    ${montarLinha({ nome: 'Lazer', percentual: regra.lazer, usado: lazer, ideal: lazerIdeal, cor: lazer > lazerIdeal ? '#E5303F' : '#E48A05', tipo: 'limite', subcats: montarSubcategorias(dadosExibicao, 'lazer') })}
   `;
 }
 

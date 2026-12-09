@@ -4,9 +4,9 @@
   --border-color: #3a3935;
   --txt-principal: #ffffff;
   --txt-secundario: #B0AEA5;
-  --receita: #788C5D;
-  --despesa: #C4554D;
-  --caixinha: #6A9BCC;
+  --receita: var(--success);
+  --despesa: var(--danger);
+  --caixinha: var(--info);
 }
 
 #app {
@@ -191,7 +191,7 @@ body.light-mode .tx-item:hover {
 
 body.light-mode .tx-delete:hover {
   background:
-    rgba(196,85,77, 0.08) !important;
+    rgba(225,29,46, 0.08) !important;
 }
 
 /* =========================
@@ -305,7 +305,7 @@ body.light-mode .msg-usuario {
   background:
     linear-gradient(135deg,
       #D97757,
-      #6A9BCC) !important;
+      var(--info)) !important;
 
   color: #ffffff !important;
 }
@@ -327,7 +327,7 @@ body.light-mode #chat-enviar {
   background:
     linear-gradient(135deg,
       #D97757,
-      #6A9BCC) !important;
+      var(--info)) !important;
 
   color: #ffffff !important;
 
