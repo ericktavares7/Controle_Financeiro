@@ -103,6 +103,7 @@ export function atualizarDashboard() {
 
   // Saldo real: receita + ajuste (pode ser + ou -) - despesas de saldo - reserva
   const saldoReal = rec + ajusteSaldo - desImpactoSaldo - res;
+  window.saldoMesAtual = saldoReal;
 
   // Base para metas: só receita real, ajuste não entra no cálculo de metas
   const baseReceitaMetas = rec;
@@ -187,8 +188,9 @@ export function atualizarDashboard() {
   }
 
 
-  // Quanto está guardado em caixinhas (todas, já descontando o que foi gasto delas)
-  const totalCaixinhas = (window.transactions || [])
+  // Quanto está guardado em caixinhas no mês selecionado (mesmo valor do card
+  // "Caixinhas" em Transações), já descontando o que foi gasto de cada uma
+  const totalCaixinhas = dadosExibicao
     .filter(t => t.type === 'goal')
     .reduce((acc, t) => acc + getSaldoCaixinha(t), 0);
 
@@ -294,8 +296,7 @@ function montarSubcategorias(dadosExibicao, blocoAlvo) {
   const totais = {};
 
   dadosExibicao.forEach(t => {
-    if (t.type !== 'expense' && t.type !== 'goal' && t.type !== 'adjustment') return;
-    if (t.type === 'adjustment' && Number(t.val) > 0) return;
+    if (t.type !== 'expense' && t.type !== 'goal') return;
 
     const catNorm = String(t.cat || '').toLowerCase().trim();
     const bloco = t.financialCategory || (CATS_LAZER.includes(catNorm) ? 'lazer' : 'essencial');
