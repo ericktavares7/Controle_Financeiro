@@ -187,8 +187,9 @@ export function atualizarDashboard() {
   }
 
 
-  // Quanto está guardado em caixinhas (todas, já descontando o que foi gasto delas)
-  const totalCaixinhas = (window.transactions || [])
+  // Quanto está guardado em caixinhas no mês selecionado (mesmo valor do card
+  // "Caixinhas" em Transações), já descontando o que foi gasto de cada uma
+  const totalCaixinhas = dadosExibicao
     .filter(t => t.type === 'goal')
     .reduce((acc, t) => acc + getSaldoCaixinha(t), 0);
 

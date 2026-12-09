@@ -368,6 +368,38 @@ const totalCaixinhas =
 
   if (totalCaixinhasEl) totalCaixinhasEl.textContent = `◆ ${formatBRL(totalCaixinhas)}`;
 
+  // Aviso: caixinhas lançadas em outros meses (não entram no total acima)
+  const resumoCaixinhasEl = document.getElementById('caixinhas-resumo');
+
+  if (resumoCaixinhasEl) {
+    const idsDoMes = new Set(
+      lista.filter(t => t.type === 'goal').map(t => t.id)
+    );
+
+    const [anoSel, mesSel] =
+      (document.getElementById('filtro-mes')?.value || '')
+        .split('-').map(Number);
+
+    const dataDe = (t) =>
+      t.createdAt?.toDate ? t.createdAt.toDate() : new Date(t.createdAt);
+
+    const outrosMeses = (window.transactions || [])
+      .filter(t => {
+        if (t.type !== 'goal' || idsDoMes.has(t.id)) return false;
+        const d = dataDe(t);
+        return !(d.getFullYear() === anoSel && d.getMonth() === mesSel);
+      });
+
+    const totalOutros =
+      outrosMeses.reduce((acc, c) => acc + getSaldoCaixinha(c), 0);
+
+    resumoCaixinhasEl.innerHTML = outrosMeses.length && Math.abs(totalOutros) > 0.004
+      ? `<span>Em outros meses (não somado acima): <b>${formatBRL(totalOutros)}</b> em ${outrosMeses.length} ${outrosMeses.length === 1 ? 'caixinha' : 'caixinhas'}</span>`
+      : '';
+
+    resumoCaixinhasEl.style.display = resumoCaixinhasEl.innerHTML ? '' : 'none';
+  }
+
 if (caixinhasListEl) {
   caixinhasListEl.innerHTML = caixinhas.length
     ? caixinhas
