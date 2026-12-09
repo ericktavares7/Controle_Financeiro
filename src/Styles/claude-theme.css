@@ -475,3 +475,39 @@ body .bio-card h2, body .bio-card h2 span { color: var(--txt-principal) !importa
 body .bio-card p { color: var(--txt-secundario) !important; }
 body .bio-card p.bio-erro { color: var(--danger) !important; }
 body .bio-link { color: var(--txt-secundario) !important; }
+
+/* Cabeçalho: total guardado em caixinhas (ao lado do saldo) */
+#header-caixinhas-badge {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 10px 16px; border-radius: 14px; cursor: pointer;
+  background: var(--card-bg); border: 1px solid var(--border-color);
+  color: var(--txt-secundario); font-size: 13px; font-weight: 700; white-space: nowrap;
+  transition: border-color .15s, background .15s;
+}
+#header-caixinhas-badge:hover {
+  border-color: var(--info, #3B82F6);
+  background: color-mix(in srgb, var(--info, #3B82F6) 8%, var(--card-bg));
+}
+#header-caixinhas-badge strong { color: var(--info, #3B82F6); font-size: 15px; font-weight: 900; }
+@media (max-width: 768px) {
+  #header-caixinhas-badge { flex: 1 1 100%; }
+}
+@media (min-width: 769px) {
+  .month-bubble, #header-saldo-badge { white-space: nowrap; }
+  #header-saldo-badge { padding-left: 12px; padding-right: 12px; }
+  #header-caixinhas-badge { padding-left: 12px; padding-right: 12px; }
+}
+/* telas médias: só o ícone e o valor, para caber tudo */
+@media (min-width: 769px) and (max-width: 1500px) {
+  #header-caixinhas-badge .caixinhas-label { display: none; }
+}
+.main-nav button { white-space: nowrap; }
+@media (min-width: 769px) and (max-width: 1250px) {
+  .main-nav ul { gap: 4px; }
+  .main-nav button { padding-left: 10px; padding-right: 10px; }
+}
+@media (min-width: 769px) and (max-width: 1250px) {
+  .header-actions { gap: 8px; }
+  .brand-info .current-date { display: none; }
+  .btn-logout { padding-left: 12px; padding-right: 12px; }
+}
