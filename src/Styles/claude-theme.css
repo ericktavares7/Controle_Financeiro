@@ -511,3 +511,29 @@ body .bio-link { color: var(--txt-secundario) !important; }
   .brand-info .current-date { display: none; }
   .btn-logout { padding-left: 12px; padding-right: 12px; }
 }
+
+/* Contas fixas: excluir */
+.fixed-bill-delete {
+  width: 32px; min-height: 32px; border: 1px solid var(--border-color) !important; border-radius: 999px;
+  background: transparent !important; color: var(--txt-secundario) !important;
+  display: inline-grid; place-items: center; cursor: pointer; transition: .15s;
+}
+.fixed-bill-delete:hover {
+  color: var(--danger, #E5303F) !important; border-color: var(--danger, #E5303F) !important;
+  background: color-mix(in srgb, var(--danger, #E5303F) 10%, transparent) !important;
+}
+.btn-delete-fixed {
+  width: 100%; margin-top: 10px; padding: 13px; border-radius: 12px; cursor: pointer;
+  background: transparent; border: 1px solid var(--danger, #E5303F); color: var(--danger, #E5303F);
+  font-weight: 800; font-size: 14px;
+}
+.btn-delete-fixed:hover { background: var(--danger, #E5303F); color: #fff; }
+.fixed-bill-actions { flex-wrap: wrap; justify-content: flex-end; }
+.fixed-bill-delete svg { display: block; }
+body .fixed-bill-edit { background: var(--accent-soft) !important; color: var(--accent-hover, var(--accent)) !important; }
+body:not(.light-mode) .fixed-bill-edit { color: var(--accent) !important; }
+
+/* Confirmação: botão "Cancelar" legível no tema claro e "Cancelar" legível */
+body.light-mode #confirm-secondary {
+  background: #F0EEE6 !important; color: var(--txt-principal) !important; border: 1px solid var(--border-color) !important;
+}

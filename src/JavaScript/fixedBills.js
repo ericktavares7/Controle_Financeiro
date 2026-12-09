@@ -3,8 +3,11 @@ import { formatBRL } from './utils.js';
 import {
   listenFixedBills,
   addFixedBill,
-  updateFixedBill
+  updateFixedBill,
+  deleteFixedBill
 } from './services/fixedBillService.js';
+
+import { abrirConfirmacaoSimples } from './confirm.js';
 
 import { addTransaction, deleteTransaction } from './services/transactionService.js';
 
@@ -46,6 +49,8 @@ export function fecharModalContaFixa() {
 
   form?.reset();
 
+  document.getElementById('fixed-bill-delete')?.classList.add('hidden');
+
   if (idInput) idInput.value = '';
   document.querySelector('#modal-conta-fixa .modal-header h2').textContent =
     'Nova Conta Fixa';
@@ -72,7 +77,46 @@ export function editarContaFixa(contaId) {
   document.querySelector('#modal-conta-fixa .modal-header h2').textContent =
     'Editar Conta Fixa';
 
+  document.getElementById('fixed-bill-delete')?.classList.remove('hidden');
+
   abrirModalContaFixa();
+}
+
+export function excluirContaFixa(contaId) {
+  const conta =
+    (window.fixedBills || [])
+      .find(c => c.id === contaId);
+
+  if (!conta) return;
+
+  abrirConfirmacaoSimples({
+    title: 'Excluir conta fixa?',
+    text: `"${conta.name || 'Conta'}" deixa de aparecer todo mês. Os pagamentos já registrados no histórico continuam.`,
+    confirmText: 'Excluir',
+    cancelText: 'Cancelar',
+    onConfirm: async () => {
+      try {
+        await deleteFixedBill(contaId);
+
+        fecharModalContaFixa();
+        window.atualizarDashboard?.();
+
+        window.showToast?.({
+          type: 'success',
+          title: 'Conta excluída',
+          message: `${conta.name || 'A conta'} foi removida das contas fixas.`
+        });
+      } catch (err) {
+        console.error(err);
+
+        window.showToast?.({
+          type: 'error',
+          title: 'Não foi possível excluir',
+          message: 'Tente de novo em instantes.'
+        });
+      }
+    }
+  });
 }
 
 export function renderContasFixas() {
@@ -120,6 +164,17 @@ export function renderContasFixas() {
                 Editar
               </button>
 
+              <button
+                type="button"
+                class="fixed-bill-delete"
+                data-fixedbill-action="delete"
+                data-fixedbill-id="${conta.id}"
+                aria-label="Excluir conta fixa"
+                title="Excluir"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>
+              </button>
+
               ${estaPaga
           ? `
                   <span class="fixed-bill-paid">
@@ -164,6 +219,7 @@ export function iniciarContasFixas() {
   window.abrirModalContaFixa = abrirModalContaFixa;
   window.fecharModalContaFixa = fecharModalContaFixa;
   window.editarContaFixa = editarContaFixa;
+  window.excluirContaFixa = excluirContaFixa;
   window.pagarContaFixa = pagarContaFixa;
   window.desfazerPagamentoContaFixa = desfazerPagamentoContaFixa;
   window.renderContasFixas = renderContasFixas;
@@ -217,6 +273,11 @@ export function iniciarContasFixas() {
 
     if (action === 'edit') {
       editarContaFixa(contaId);
+      return;
+    }
+
+    if (action === 'delete') {
+      excluirContaFixa(contaId);
       return;
     }
 
