@@ -16,6 +16,7 @@ import {
 } from './utils.js';
 
 import { CATS_LAZER } from './state.js';
+import { normalizarPessoa } from './receber.js';
 
 let filtroBloco = 'todos';
 
@@ -218,6 +219,7 @@ export function renderListaTransacoes(lista) {
 
           <span class="tx-meta">
             ${t.cat || 'Geral'}${paymentInfo} • ${formatDate(t.createdAt)}
+            ${t.owedBy ? `<span class="owed-tag ${t.owedPaid ? 'owed-tag--ok' : ''}">${t.owedPaid ? '✓ ' : '👤 '}${String(t.owedBy).replace(/[<>&"']/g, '')}${t.owedPaid ? ' pagou' : ' vai pagar'}</span>` : ''}
           </span>
         </div>
 
@@ -541,6 +543,9 @@ export function iniciarEdicaoTransacoes() {
     document.getElementById('edit-tx-payment').value =
       tx.paymentMethod || 'debit';
 
+    const editOwed = document.getElementById('edit-tx-owedby');
+    if (editOwed) editOwed.value = tx.owedBy || '';
+
     const selectCard =
       document.getElementById('edit-tx-card');
 
@@ -626,6 +631,7 @@ export function iniciarEdicaoTransacoes() {
         criarDataLocal(document.getElementById('edit-tx-date')?.value);
       const paymentMethod = document.getElementById('edit-tx-payment').value;
       const cardId = document.getElementById('edit-tx-card').value || null;
+      const owedBy = normalizarPessoa(document.getElementById('edit-tx-owedby')?.value);
 
       const fixedExpense =
         document.getElementById('edit-tx-fixed')?.value === 'yes';
@@ -662,6 +668,8 @@ export function iniciarEdicaoTransacoes() {
         val,
         paymentMethod,
         cardId,
+        owedBy: owedBy || null,
+        owedPaid: owedBy ? Boolean(tx.owedPaid && tx.owedBy === owedBy) : false,
         financialCategory,
 
         purchaseDate: Timestamp.fromDate(dataEditada),
@@ -814,6 +822,11 @@ const goalPaymentId =
 const cardId =
   document.getElementById('input-card')?.value || null;
 
+const owedBy =
+  paymentMethod === 'credit'
+    ? normalizarPessoa(document.getElementById('input-owedby')?.value)
+    : '';
+
     const cartao =
       (window.cards || []).find(card => card.id === cardId);
 
@@ -891,6 +904,7 @@ const nova = {
   paymentMethod,
   goalPaymentId,
   cardId,
+  ...(owedBy ? { owedBy, owedPaid: false } : {}),
 
       purchaseDate: Timestamp.fromDate(dataCompra),
       createdAt: Timestamp.fromDate(dataCompra),
@@ -1033,6 +1047,8 @@ const nova = {
 
 document.getElementById('input-payment').value = 'debit';
 document.getElementById('input-card').value = '';
+const owedInput = document.getElementById('input-owedby');
+if (owedInput) owedInput.value = '';
 
 const goalPaymentInput =
   document.getElementById('input-goal-payment');
