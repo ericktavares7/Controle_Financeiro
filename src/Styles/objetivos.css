@@ -127,3 +127,13 @@ body.light-mode .obj-tile { background: #fff; }
 }
 .obj-sim-anual { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: rgba(127,127,127,.1); }
 .obj-sim-anual[hidden], .obj-sim-form label[hidden] { display: none; }
+
+.obj-comp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.obj-comp-col{background:var(--card-bg);border:1px solid var(--border-color);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.obj-comp-col--ok{border-color:var(--success)}
+.obj-comp-col small{color:var(--txt-secundario);font-weight:600}
+.obj-comp-col strong{font-size:1.1rem;white-space:nowrap}
+.obj-comp-col--ok strong{color:var(--success)}
+.obj-comp-col em{font-style:normal;font-size:.75rem;color:var(--txt-secundario)}
+.obj-comp-dif{grid-column:1/-1;text-align:center;margin:2px 0 0}
+@media(max-width:560px){.obj-comp-col strong{font-size:.98rem}}

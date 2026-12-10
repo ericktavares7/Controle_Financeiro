@@ -371,6 +371,21 @@ function renderSimulacao(o) {
           : 'continua igual'}</em>
       </div>
     </div>
+    <div class="obj-comp">
+      <div class="obj-comp-col">
+        <small>Sem amortizar</small>
+        <strong>${formatBRL(s.atual.totalPago)}</strong>
+        <em>total pago até quitar (${Fin.formatarYm(s.atual.quitacaoYm)})</em>
+      </div>
+      <div class="obj-comp-col obj-comp-col--ok">
+        <small>Amortizando</small>
+        <strong>${formatBRL(s.simulado.totalPago)}</strong>
+        <em>total pago até quitar (${Fin.formatarYm(s.novaQuitacaoYm)})</em>
+      </div>
+      <p class="obj-comp-dif">${s.atual.totalPago - s.simulado.totalPago > 0.005
+        ? `Você paga <b class="obj-ok">${formatBRL(s.atual.totalPago - s.simulado.totalPago)}</b> a menos no final`
+        : 'Sem diferença no total pago'}</p>
+    </div>
     <p class="obj-sim-resumo">
       ${porAno > 0 ? `Você usa <b>${formatBRL(porAno)}</b> por ano (13º + PIS) • ` : ''}Total que você coloca a mais: <b>${formatBRL(totalAmortizado)}</b>${anual ? ` em ${anosParaQuitar.toFixed(1).replace('.', ',')} anos` : ''}<br>
       Total de juros do contrato: <b>${formatBRL(s.atual.totalJuros)}</b> → <b class="obj-ok">${formatBRL(s.simulado.totalJuros)}</b>
