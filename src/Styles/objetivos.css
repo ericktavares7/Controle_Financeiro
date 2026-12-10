@@ -125,3 +125,5 @@ body.light-mode .obj-tile { background: #fff; }
 @media (min-width: 561px) and (max-width: 719px) {
   .obj-sim-form { grid-template-columns: 1fr 1fr; }
 }
+.obj-sim-anual { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: rgba(127,127,127,.1); }
+.obj-sim-anual[hidden], .obj-sim-form label[hidden] { display: none; }

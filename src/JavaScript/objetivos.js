@@ -44,6 +44,9 @@ function calcular(o) {
     juros12: Fin.jurosProximos12(cron, pos) };
 }
 
+const opcoesMes = (sel) => Fin.NOMES_MESES
+  .map((n, i) => `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${n}</option>`).join('');
+
 function cardObjetivo(o) {
   const c = calcular(o);
   const { pos, cron } = c;
@@ -137,6 +140,7 @@ function cardObjetivo(o) {
           <select data-sim-campo="recorrente">
             <option value="no">Só uma vez</option>
             <option value="yes">Todo mês</option>
+            <option value="ano">Todo ano (13º + PIS)</option>
           </select>
         </label>
         <label>A partir de
@@ -149,6 +153,23 @@ function cardObjetivo(o) {
           </select>
         </label>
       </div>
+      <div class="obj-sim-anual" data-sim-anual hidden>
+        <p class="obj-dica">Todo ano, no mês escolhido, você usa o 13º e o saldo do PIS para amortizar — até quitar.</p>
+        <div class="obj-sim-form">
+          <label>13º salário por ano (R$)
+            <input type="text" inputmode="decimal" data-sim-campo="decimo" placeholder="Ex.: 4.500,00">
+          </label>
+          <label>Mês em que cai o 13º
+            <select data-sim-campo="mesDecimo">${opcoesMes(12)}</select>
+          </label>
+          <label>PIS por ano (R$)
+            <input type="text" inputmode="decimal" data-sim-campo="pis" placeholder="Ex.: 1.500,00">
+          </label>
+          <label>Mês em que cai o PIS
+            <select data-sim-campo="mesPis">${opcoesMes(2)}</select>
+          </label>
+        </div>
+      </div>
       <div class="obj-sim-res" id="obj-sim-res-${esc(o.id)}"></div>
       <button type="button" class="obj-btn-registrar" data-sim-registrar="${esc(o.id)}" hidden>
         Registrar essa amortização no financiamento
@@ -160,8 +181,8 @@ function cardObjetivo(o) {
       <h4>Amortizações registradas</h4>
       ${(o.extras || []).map(e => `
         <div class="obj-extra">
-          <div><strong>${formatBRL(e.valor)}${e.recorrente ? ' por mês' : ''}</strong>
-            <small>${e.recorrente ? 'a partir de' : 'em'} ${Fin.formatarYm(e.ym)} • ${e.modo === 'parcela' ? 'reduz a parcela' : 'reduz o prazo'}</small></div>
+          <div><strong>${formatBRL(e.valor)}${e.anual ? ' por ano' : e.recorrente ? ' por mês' : ''}${e.rotulo ? ' (' + esc(e.rotulo) + ')' : ''}</strong>
+            <small>${e.anual ? `todo ${Fin.NOMES_MESES[(Number(e.mes) || 1) - 1]}, a partir de` : e.recorrente ? 'a partir de' : 'em'} ${Fin.formatarYm(e.ym)} • ${e.modo === 'parcela' ? 'reduz a parcela' : 'reduz o prazo'}</small></div>
           <button type="button" class="obj-mini" data-extra-del="${esc(o.id)}|${esc(e.id)}" aria-label="Remover">✕</button>
         </div>`).join('')}
     </section>` : ''}
@@ -263,12 +284,21 @@ function desenharGraficos(o) {
 
 function lerSimulacao(raiz) {
   const g = (n) => raiz.querySelector(`[data-sim-campo="${n}"]`);
-  return {
-    valor: parseValorBR(g('valor')?.value),
-    recorrente: g('recorrente')?.value === 'yes',
-    ym: g('ym')?.value || ymAtual(),
-    modo: g('modo')?.value === 'parcela' ? 'parcela' : 'prazo'
-  };
+  const modo = g('modo')?.value === 'parcela' ? 'parcela' : 'prazo';
+  const ym = g('ym')?.value || ymAtual();
+  const rep = g('recorrente')?.value || 'no';
+
+  const extras = [];
+  if (rep === 'ano') {
+    const decimo = parseValorBR(g('decimo')?.value);
+    const pis = parseValorBR(g('pis')?.value);
+    if (decimo > 0) extras.push({ ym, valor: decimo, modo, anual: true, mes: Number(g('mesDecimo')?.value) || 12, rotulo: '13º' });
+    if (pis > 0) extras.push({ ym, valor: pis, modo, anual: true, mes: Number(g('mesPis')?.value) || 2, rotulo: 'PIS' });
+  } else {
+    const valor = parseValorBR(g('valor')?.value);
+    if (valor > 0) extras.push({ ym, valor, modo, recorrente: rep === 'yes' });
+  }
+  return { rep, modo, extras };
 }
 
 function renderSimulacao(o) {
@@ -279,17 +309,26 @@ function renderSimulacao(o) {
 
   const h = lerSimulacao(raiz);
   simulacao[o.id] = h;
+
+  // "Todo ano": mostra 13º e PIS; senão, o campo de valor único
+  const anual = h.rep === 'ano';
+  raiz.querySelector('[data-sim-anual]').hidden = !anual;
+  const campoValor = raiz.querySelector('[data-sim-campo="valor"]')?.closest('label');
+  if (campoValor) campoValor.hidden = anual;
+
   const graf = graficos[o.id]?.saldo;
 
-  if (!(h.valor > 0)) {
-    res.innerHTML = '<p class="obj-sim-dica">Digite um valor para ver quanto você economiza em juros e quanto tempo ganha.</p>';
+  if (!h.extras.length) {
+    res.innerHTML = `<p class="obj-sim-dica">${anual
+      ? 'Digite o valor do 13º e/ou do PIS para ver em quanto tempo você quita.'
+      : 'Digite um valor para ver quanto você economiza em juros e quanto tempo ganha.'}</p>`;
     if (btn) btn.hidden = true;
     if (graf) { graf.data.datasets[1].hidden = true; graf.update(); }
     return;
   }
 
   const extras = o.extras || [];
-  const s = Fin.simularAmortizacao(o, extras, { ...h });
+  const s = Fin.simularAmortizacao(o, extras, h.extras);
   const atual = calcular(o);
   const idxProx = atual.cron.linhas.length - atual.pos.restantes;
   const parcelaAtual = atual.cron.linhas[idxProx]?.parcela;
@@ -297,6 +336,8 @@ function renderSimulacao(o) {
   const totalAmortizado = s.simulado.linhas.reduce((a, l) => a + l.extra, 0) - atual.cron.linhas.reduce((a, l) => a + l.extra, 0);
   const porReal = totalAmortizado > 0 ? s.economiaJuros / totalAmortizado : 0;
   const boa = s.economiaJuros > 0;
+  const porAno = h.extras.filter(e => e.anual).reduce((a, e) => a + e.valor, 0);
+  const anosParaQuitar = Math.max(0, s.simulado.prazoReal - atual.pos.pagas) / 12; // daqui para frente
 
   res.innerHTML = `
     <div class="obj-sim-tiles">
@@ -306,9 +347,11 @@ function renderSimulacao(o) {
         <em>${boa ? `Cada R$ 1 amortizado economiza R$ ${porReal.toFixed(2).replace('.', ',')}` : ''}</em>
       </div>
       <div class="obj-tile">
-        <small>⏱ Termina antes</small>
-        <strong>${s.mesesAMenos > 0 ? Fin.formatarPrazo(s.mesesAMenos) : 'Mesmo prazo'}</strong>
-        <em>quita em ${Fin.formatarYm(s.novaQuitacaoYm)} (antes: ${Fin.formatarYm(s.atual.quitacaoYm)})</em>
+        <small>⏱ ${anual ? 'Você quita em' : 'Termina antes'}</small>
+        <strong>${anual ? Fin.formatarYm(s.novaQuitacaoYm) : (s.mesesAMenos > 0 ? Fin.formatarPrazo(s.mesesAMenos) : 'Mesmo prazo')}</strong>
+        <em>${anual
+          ? `${s.mesesAMenos > 0 ? Fin.formatarPrazo(s.mesesAMenos) + ' antes do contrato (' + Fin.formatarYm(s.atual.quitacaoYm) + ')' : 'no prazo do contrato'}`
+          : `quita em ${Fin.formatarYm(s.novaQuitacaoYm)} (antes: ${Fin.formatarYm(s.atual.quitacaoYm)})`}</em>
       </div>
       <div class="obj-tile">
         <small>📉 Parcela</small>
@@ -317,8 +360,8 @@ function renderSimulacao(o) {
       </div>
     </div>
     <p class="obj-sim-resumo">
-      Total que você coloca a mais: <b>${formatBRL(totalAmortizado)}</b> • Total de juros do contrato:
-      <b>${formatBRL(s.atual.totalJuros)}</b> → <b class="obj-ok">${formatBRL(s.simulado.totalJuros)}</b>
+      ${porAno > 0 ? `Você usa <b>${formatBRL(porAno)}</b> por ano (13º + PIS) • ` : ''}Total que você coloca a mais: <b>${formatBRL(totalAmortizado)}</b>${anual ? ` em ${anosParaQuitar.toFixed(1).replace('.', ',')} anos` : ''}<br>
+      Total de juros do contrato: <b>${formatBRL(s.atual.totalJuros)}</b> → <b class="obj-ok">${formatBRL(s.simulado.totalJuros)}</b>
     </p>`;
 
   if (btn) btn.hidden = false;
@@ -458,9 +501,9 @@ document.addEventListener('click', async (e) => {
   if (reg) {
     const id = reg.dataset.simRegistrar;
     const h = simulacao[id];
-    if (!h || !(h.valor > 0)) return;
+    if (!h || !h.extras?.length) return;
     window.objetivos = lista().map(o => o.id === id
-      ? { ...o, extras: [...(o.extras || []), { id: crypto.randomUUID(), ...h }] } : o);
+      ? { ...o, extras: [...(o.extras || []), ...h.extras.map(x => ({ id: crypto.randomUUID(), ...x }))] } : o);
     try {
       await salvar();
       renderObjetivos();
