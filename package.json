@@ -31,6 +31,7 @@
     "express": "^5.2.1",
     "firebase": "^12.13.0",
     "marked": "^18.0.4",
+    "pdfjs-dist": "^4.10.38",
     "react-pluggy-connect": "^2.12.0"
   }
 }

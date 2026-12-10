@@ -74,6 +74,7 @@ import {
 
 import { atualizarDashboard } from './dashboard.js';
 import './receitasFixas.js';
+import './importarExtrato.js';
 import './objetivos.js';
 import '../Styles/objetivos.css';
 

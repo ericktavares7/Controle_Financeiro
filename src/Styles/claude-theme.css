@@ -737,3 +737,18 @@ body.light-mode .rf-card { background: #fff; }
 .rf-actions button { flex: 1; padding: 12px; border-radius: 14px; font-weight: 700; cursor: pointer; }
 .rf-actions .btn-cancelar { background: transparent; border: 1px solid var(--border-color); color: var(--txt-principal); }
 .rf-actions .btn-salvar { background: var(--accent); border: none; color: #fff; }
+
+/* Importar extrato */
+.ext-card{width:min(520px,100%)}
+.ext-upload input{width:100%;padding:12px;border-radius:14px;border:1px dashed var(--border-color);background:rgba(127,127,127,.08);color:var(--txt-principal);box-sizing:border-box}
+.ext-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:14px;background:rgba(127,127,127,.1)}
+.ext-item.ext-off{opacity:.6}
+.ext-check input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.ext-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ext-main strong{font-size:14px;overflow-wrap:anywhere}
+.ext-main small{color:var(--txt-secundario)}
+.ext-main select{margin-top:4px;max-width:180px;padding:6px 8px;border-radius:10px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--txt-principal)}
+.ext-aviso{color:var(--warning)}
+.ext-val{font-weight:700;white-space:nowrap}
+.ext-pos{color:var(--success)}.ext-neg{color:var(--danger)}
+.ext-resumo{margin:12px 0;font-size:13px}
