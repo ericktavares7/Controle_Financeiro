@@ -1,0 +1,491 @@
+// Aba "Objetivos": financiamento com cronograma, juros do ano e simulador de amortização.
+import Chart from 'chart.js/auto';
+import { saveUserSettings } from './services/settingsService.js';
+import { formatBRL, parseValorBR, formatarValorInput } from './utils.js';
+import { abrirConfirmacaoSimples } from './confirm.js';
+import * as Fin from './financiamento.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+const graficos = {};   // id -> { saldo, anos }
+const simulacao = {};  // id -> { valor, ym, recorrente, modo }
+
+const lista = () => (Array.isArray(window.objetivos) ? window.objetivos : []);
+const salvar = () => saveUserSettings({ objetivos: lista() });
+
+export function carregarObjetivos(settings) {
+  window.objetivos = Array.isArray(settings?.objetivos) ? settings.objetivos : [];
+  if (document.getElementById('tab-objetivos')?.classList.contains('active')) renderObjetivos();
+}
+
+function cor(nome, padrao) {
+  return getComputedStyle(document.body).getPropertyValue(nome).trim() || padrao;
+}
+
+const ymAtual = () => {
+  const h = new Date();
+  return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`;
+};
+
+/* ------------------------------ Cartões ------------------------------ */
+
+function calcular(o) {
+  const cron = Fin.gerarCronograma(o, o.extras || []);
+  const pos = Fin.posicaoAtual(cron, o);
+  const sem = Fin.gerarCronograma(o, []);
+  const anoAtual = new Date().getFullYear();
+  const jurosAno = cron.linhas.filter(l => l.ano === anoAtual).reduce((a, l) => a + l.juros, 0);
+  const restantesLinhas = cron.linhas.slice(cron.linhas.length - pos.restantes);
+  const jurosRestantes = restantesLinhas.reduce((a, l) => a + l.juros, 0);
+  const pagarRestante = restantesLinhas.reduce((a, l) => a + l.parcela + l.extra, 0);
+  return { cron, pos, sem, anoAtual, jurosAno, jurosRestantes, pagarRestante,
+    juros12: Fin.jurosProximos12(cron, pos) };
+}
+
+function cardObjetivo(o) {
+  const c = calcular(o);
+  const { pos, cron } = c;
+  const pct = Math.min(100, Math.max(0, pos.percentualQuitado));
+  const quitado = pos.restantes === 0;
+  const prox = pos.proxima;
+  const efetiva = Fin.taxaEfetivaAnual(o.taxaAnual, o.taxaTipo);
+  const patrimonio = Number(o.valorImovel) > 0 ? Number(o.valorImovel) - pos.saldoDevedor : null;
+
+  return `
+  <article class="obj-card" data-obj="${esc(o.id)}">
+    <header class="obj-top">
+      <div class="obj-titulo">
+        <span class="obj-emoji">🏠</span>
+        <div>
+          <h3>${esc(o.nome)}</h3>
+          <small>${o.sistema === 'PRICE' ? 'Tabela Price' : 'SAC'} • ${Number(o.taxaAnual).toLocaleString('pt-BR')}% a.a. (${efetiva.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% efetiva) • ${o.prazo} meses</small>
+        </div>
+      </div>
+      <div class="obj-acoes">
+        <button type="button" class="obj-mini" data-obj-editar="${esc(o.id)}" aria-label="Editar">✎</button>
+        <button type="button" class="obj-mini" data-obj-excluir="${esc(o.id)}" aria-label="Excluir">🗑</button>
+      </div>
+    </header>
+
+    <section class="obj-hero">
+      <span class="obj-hero-rotulo">${quitado ? 'Financiamento quitado 🎉' : 'Falta pagar (saldo devedor)'}</span>
+      <strong class="obj-hero-valor">${formatBRL(pos.saldoDevedor)}</strong>
+      <div class="obj-barra" role="progressbar" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100">
+        <span style="width:${pct.toFixed(2)}%"></span>
+      </div>
+      <div class="obj-barra-legenda">
+        <span><b>${pct.toFixed(1).replace('.', ',')}%</b> já amortizado (${formatBRL(pos.amortizado)})</span>
+        <span>de ${formatBRL(o.valor)}</span>
+      </div>
+      <div class="obj-mini-stats">
+        <div><small>Parcelas pagas</small><strong>${pos.pagas} de ${cron.prazoReal}</strong></div>
+        <div><small>Próxima parcela</small><strong>${prox ? formatBRL(prox.parcela) : '—'}</strong>${prox ? `<em>${Fin.formatarYm(prox.ym)}</em>` : ''}</div>
+        <div><small>Quita em</small><strong>${Fin.formatarYm(cron.quitacaoYm)}</strong><em>${pos.restantes ? 'faltam ' + Fin.formatarPrazo(pos.restantes) : ''}</em></div>
+      </div>
+    </section>
+
+    <section class="obj-kpis">
+      <div class="obj-kpi obj-kpi--juros">
+        <small>Juros em ${c.anoAtual}</small>
+        <strong>${formatBRL(c.jurosAno)}</strong>
+        <em>o que o banco cobra só de juros neste ano</em>
+      </div>
+      <div class="obj-kpi obj-kpi--juros">
+        <small>Juros nos próximos 12 meses</small>
+        <strong>${formatBRL(c.juros12)}</strong>
+        <em>${prox && prox.parcelaBase > 0 ? Math.round((prox.juros / prox.parcelaBase) * 100) + '% da próxima parcela é só juros' : ''}</em>
+      </div>
+      <div class="obj-kpi">
+        <small>Juros que ainda vai pagar</small>
+        <strong>${formatBRL(c.jurosRestantes)}</strong>
+        <em>até o fim do contrato</em>
+      </div>
+      <div class="obj-kpi">
+        <small>Ainda vai desembolsar</small>
+        <strong>${formatBRL(c.pagarRestante)}</strong>
+        <em>${pos.saldoDevedor > 0 ? (c.pagarRestante / pos.saldoDevedor).toFixed(2).replace('.', ',') + '× o saldo devedor' : ''}</em>
+      </div>
+      ${patrimonio !== null ? `
+      <div class="obj-kpi obj-kpi--ok obj-kpi--largo">
+        <small>Seu patrimônio no imóvel</small>
+        <strong>${formatBRL(patrimonio)}</strong>
+        <em>${formatBRL(o.valorImovel)} (valor do imóvel) − ${formatBRL(pos.saldoDevedor)} (o que falta pagar)</em>
+      </div>` : ''}
+    </section>
+
+    <section class="obj-grafico">
+      <h4>Quanto você ainda deve ao longo do tempo</h4>
+      <div class="obj-canvas"><canvas id="obj-saldo-${esc(o.id)}"></canvas></div>
+      <p class="obj-dica" id="obj-saldo-legenda-${esc(o.id)}">Linha cheia: contrato atual${(o.extras || []).length ? ' (com suas amortizações)' : ''}.</p>
+    </section>
+
+    <section class="obj-grafico">
+      <h4>Juros × amortização por ano</h4>
+      <div class="obj-canvas"><canvas id="obj-anos-${esc(o.id)}"></canvas></div>
+      <p class="obj-dica">Veja como no começo quase tudo é juros — por isso amortizar cedo vale tanto.</p>
+    </section>
+
+    <section class="obj-sim" data-sim="${esc(o.id)}">
+      <h4>💡 E se eu amortizar?</h4>
+      <div class="obj-sim-form">
+        <label>Quanto vou amortizar (R$)
+          <input type="text" inputmode="decimal" data-sim-campo="valor" placeholder="Ex.: 20.000,00">
+        </label>
+        <label>Repetição
+          <select data-sim-campo="recorrente">
+            <option value="no">Só uma vez</option>
+            <option value="yes">Todo mês</option>
+          </select>
+        </label>
+        <label>A partir de
+          <input type="month" data-sim-campo="ym" value="${ymAtual()}">
+        </label>
+        <label>Efeito
+          <select data-sim-campo="modo">
+            <option value="prazo">Terminar antes (parcela igual)</option>
+            <option value="parcela">Parcela menor (mesmo prazo)</option>
+          </select>
+        </label>
+      </div>
+      <div class="obj-sim-res" id="obj-sim-res-${esc(o.id)}"></div>
+      <button type="button" class="obj-btn-registrar" data-sim-registrar="${esc(o.id)}" hidden>
+        Registrar essa amortização no financiamento
+      </button>
+    </section>
+
+    ${(o.extras || []).length ? `
+    <section class="obj-extras">
+      <h4>Amortizações registradas</h4>
+      ${(o.extras || []).map(e => `
+        <div class="obj-extra">
+          <div><strong>${formatBRL(e.valor)}${e.recorrente ? ' por mês' : ''}</strong>
+            <small>${e.recorrente ? 'a partir de' : 'em'} ${Fin.formatarYm(e.ym)} • ${e.modo === 'parcela' ? 'reduz a parcela' : 'reduz o prazo'}</small></div>
+          <button type="button" class="obj-mini" data-extra-del="${esc(o.id)}|${esc(e.id)}" aria-label="Remover">✕</button>
+        </div>`).join('')}
+    </section>` : ''}
+
+    <footer class="obj-rodape">Cálculo com juros compostos mensais, sem TR/correção monetária${Number(o.seguroMensal) > 0 ? ` e com ${formatBRL(o.seguroMensal)}/mês de seguros e taxas` : ''}. Os valores do seu banco podem variar um pouco.</footer>
+  </article>`;
+}
+
+/* ------------------------------ Gráficos ------------------------------ */
+
+function opcoesBase(prefixo = 'R$ ') {
+  const texto = cor('--txt-secundario', '#B0AEA5');
+  const grade = cor('--border-color', '#3a3935');
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      datalabels: { display: false },
+      legend: { labels: { color: texto, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+      tooltip: {
+        callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}` }
+      }
+    },
+    scales: {
+      x: {
+        ticks: {
+          color: texto, maxTicksLimit: 7, maxRotation: 0, autoSkipPadding: 18,
+          callback(valor) {
+            const l = String(this.getLabelForValue(valor));
+            return l.includes('/') ? l.split('/')[1] : l;
+          }
+        },
+        grid: { display: false }
+      },
+      y: {
+        ticks: {
+          color: texto, maxTicksLimit: 5,
+          callback: (v) => prefixo + (Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('pt-BR') + 'k' : v)
+        },
+        grid: { color: grade }
+      }
+    }
+  };
+}
+
+function serieSaldo(o, cron) {
+  return [Number(o.valor), ...cron.linhas.map(l => l.saldo)];
+}
+
+function desenharGraficos(o) {
+  const c = calcular(o);
+  const id = o.id;
+  graficos[id]?.saldo?.destroy();
+  graficos[id]?.anos?.destroy();
+  graficos[id] = {};
+
+  const cSaldo = document.getElementById(`obj-saldo-${id}`);
+  const cAnos = document.getElementById(`obj-anos-${id}`);
+  if (!cSaldo || !cAnos) return;
+
+  const labels = ['Início', ...c.cron.linhas.map(l => Fin.formatarYm(l.ym))];
+  const accent = cor('--accent', '#D97757');
+
+  graficos[id].saldo = new Chart(cSaldo, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Contrato atual', data: serieSaldo(o, c.cron), borderColor: accent,
+          backgroundColor: accent + '22', fill: true, pointRadius: 0, borderWidth: 2.5, tension: 0.15 },
+        { label: 'Com a amortização simulada', data: [], borderColor: cor('--success', '#22C55E'),
+          borderDash: [6, 5], pointRadius: 0, borderWidth: 2.5, tension: 0.15, hidden: true }
+      ]
+    },
+    options: opcoesBase()
+  });
+
+  const anos = Fin.porAno(c.cron);
+  graficos[id].anos = new Chart(cAnos, {
+    type: 'bar',
+    data: {
+      labels: anos.map(a => String(a.ano)),
+      datasets: [
+        { label: 'Juros', data: anos.map(a => a.juros), backgroundColor: cor('--danger', '#F0384A'), borderRadius: 4 },
+        { label: 'Amortização', data: anos.map(a => a.amort), backgroundColor: cor('--info', '#5B9BFF'), borderRadius: 4 }
+      ]
+    },
+    options: {
+      ...opcoesBase(),
+      scales: { ...opcoesBase().scales, x: { ...opcoesBase().scales.x, stacked: true, ticks: { ...opcoesBase().scales.x.ticks, maxTicksLimit: 8 } }, y: { ...opcoesBase().scales.y, stacked: true } }
+    }
+  });
+
+  renderSimulacao(o);
+}
+
+/* ----------------------------- Simulador ----------------------------- */
+
+function lerSimulacao(raiz) {
+  const g = (n) => raiz.querySelector(`[data-sim-campo="${n}"]`);
+  return {
+    valor: parseValorBR(g('valor')?.value),
+    recorrente: g('recorrente')?.value === 'yes',
+    ym: g('ym')?.value || ymAtual(),
+    modo: g('modo')?.value === 'parcela' ? 'parcela' : 'prazo'
+  };
+}
+
+function renderSimulacao(o) {
+  const raiz = document.querySelector(`[data-sim="${o.id}"]`);
+  const res = document.getElementById(`obj-sim-res-${o.id}`);
+  const btn = raiz?.querySelector('[data-sim-registrar]');
+  if (!raiz || !res) return;
+
+  const h = lerSimulacao(raiz);
+  simulacao[o.id] = h;
+  const graf = graficos[o.id]?.saldo;
+
+  if (!(h.valor > 0)) {
+    res.innerHTML = '<p class="obj-sim-dica">Digite um valor para ver quanto você economiza em juros e quanto tempo ganha.</p>';
+    if (btn) btn.hidden = true;
+    if (graf) { graf.data.datasets[1].hidden = true; graf.update(); }
+    return;
+  }
+
+  const extras = o.extras || [];
+  const s = Fin.simularAmortizacao(o, extras, { ...h });
+  const atual = calcular(o);
+  const idxProx = atual.cron.linhas.length - atual.pos.restantes;
+  const parcelaAtual = atual.cron.linhas[idxProx]?.parcela;
+  const parcelaNova = s.simulado.linhas[idxProx + (h.modo === 'parcela' ? 1 : 0)]?.parcela ?? s.simulado.linhas.at(-1)?.parcela;
+  const totalAmortizado = s.simulado.linhas.reduce((a, l) => a + l.extra, 0) - atual.cron.linhas.reduce((a, l) => a + l.extra, 0);
+  const porReal = totalAmortizado > 0 ? s.economiaJuros / totalAmortizado : 0;
+  const boa = s.economiaJuros > 0;
+
+  res.innerHTML = `
+    <div class="obj-sim-tiles">
+      <div class="obj-tile obj-tile--ok">
+        <small>💰 Você economiza em juros</small>
+        <strong>${formatBRL(s.economiaJuros)}</strong>
+        <em>${boa ? `Cada R$ 1 amortizado economiza R$ ${porReal.toFixed(2).replace('.', ',')}` : ''}</em>
+      </div>
+      <div class="obj-tile">
+        <small>⏱ Termina antes</small>
+        <strong>${s.mesesAMenos > 0 ? Fin.formatarPrazo(s.mesesAMenos) : 'Mesmo prazo'}</strong>
+        <em>quita em ${Fin.formatarYm(s.novaQuitacaoYm)} (antes: ${Fin.formatarYm(s.atual.quitacaoYm)})</em>
+      </div>
+      <div class="obj-tile">
+        <small>📉 Parcela</small>
+        <strong>${formatBRL(parcelaNova ?? 0)}</strong>
+        <em>${h.modo === 'parcela' ? `hoje: ${formatBRL(parcelaAtual ?? 0)}` : 'continua igual'}</em>
+      </div>
+    </div>
+    <p class="obj-sim-resumo">
+      Total que você coloca a mais: <b>${formatBRL(totalAmortizado)}</b> • Total de juros do contrato:
+      <b>${formatBRL(s.atual.totalJuros)}</b> → <b class="obj-ok">${formatBRL(s.simulado.totalJuros)}</b>
+    </p>`;
+
+  if (btn) btn.hidden = false;
+
+  if (graf) {
+    const serie = serieSaldo(o, s.simulado);
+    const alvo = graf.data.labels.length;
+    while (serie.length < alvo) serie.push(0);
+    graf.data.datasets[1].data = serie;
+    graf.data.datasets[1].hidden = false;
+    graf.update();
+  }
+}
+
+/* ------------------------------ Tela ------------------------------ */
+
+export function renderObjetivos() {
+  const el = document.getElementById('obj-lista');
+  if (!el) return;
+
+  Object.values(graficos).forEach(g => { g?.saldo?.destroy(); g?.anos?.destroy(); });
+
+  if (!lista().length) {
+    el.innerHTML = `
+      <div class="obj-vazio">
+        <div class="obj-vazio-emoji">🏠</div>
+        <h3>Acompanhe seu financiamento</h3>
+        <p>Cadastre o financiamento do apartamento e veja quanto falta pagar, quanto vai de juros por ano e quanto você economiza se amortizar.</p>
+        <button type="button" class="obj-add-btn" onclick="window.abrirNovoObjetivo()">+ Adicionar financiamento</button>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = lista().map(cardObjetivo).join('');
+  lista().forEach(desenharGraficos);
+}
+window.renderObjetivos = renderObjetivos;
+
+/* --------------------------- Cadastro / edição --------------------------- */
+
+const campo = (id) => document.getElementById(id);
+
+window.abrirNovoObjetivo = function (id = null) {
+  const modal = campo('modal-objetivo');
+  if (!modal) return;
+  const o = id ? lista().find(x => x.id === id) : null;
+
+  campo('obj-id').value = o?.id || '';
+  campo('obj-titulo-modal').textContent = o ? 'Editar financiamento' : 'Novo financiamento';
+  campo('obj-nome').value = o?.nome || 'Financiamento do apartamento';
+  campo('obj-valor').value = o ? formatarValorInput(o.valor) : '';
+  campo('obj-taxa').value = o ? String(o.taxaAnual).replace('.', ',') : '';
+  campo('obj-taxa-tipo').value = o?.taxaTipo || 'nominal';
+  campo('obj-prazo').value = o?.prazo || '';
+  campo('obj-sistema').value = o?.sistema || 'SAC';
+  campo('obj-inicio').value = o?.primeiraParcela || ymAtual();
+  campo('obj-dia').value = o?.diaVencimento || 5;
+  campo('obj-seguro').value = o?.seguroMensal ? formatarValorInput(o.seguroMensal) : '';
+  campo('obj-imovel').value = o?.valorImovel ? formatarValorInput(o.valorImovel) : '';
+
+  modal.classList.add('active');
+  document.body.classList.add('modal-open');
+  document.getElementById('menu-panel')?.classList.remove('active');
+};
+
+window.fecharModalObjetivo = function () {
+  campo('modal-objetivo')?.classList.remove('active');
+  document.body.classList.remove('modal-open');
+};
+
+window.salvarObjetivo = async function () {
+  const dados = {
+    nome: campo('obj-nome').value.trim() || 'Financiamento',
+    valor: parseValorBR(campo('obj-valor').value),
+    taxaAnual: parseValorBR(campo('obj-taxa').value),
+    taxaTipo: campo('obj-taxa-tipo').value,
+    prazo: Math.round(Number(campo('obj-prazo').value)),
+    sistema: campo('obj-sistema').value,
+    primeiraParcela: campo('obj-inicio').value,
+    diaVencimento: Math.round(Number(campo('obj-dia').value)) || 5,
+    seguroMensal: parseValorBR(campo('obj-seguro').value),
+    valorImovel: parseValorBR(campo('obj-imovel').value)
+  };
+
+  if (!(dados.valor > 0) || !(dados.prazo >= 1 && dados.prazo <= 480) || dados.taxaAnual < 0 || !dados.primeiraParcela) {
+    window.showToast?.({
+      type: 'error', title: 'Dados incompletos',
+      message: 'Informe valor financiado, taxa de juros, prazo (1 a 480 meses) e a primeira parcela.'
+    });
+    return;
+  }
+
+  const id = campo('obj-id').value;
+  if (id) {
+    window.objetivos = lista().map(o => o.id === id ? { ...o, ...dados } : o);
+  } else {
+    window.objetivos = [...lista(), { id: crypto.randomUUID(), tipo: 'financiamento', ...dados, extras: [] }];
+  }
+
+  try {
+    await salvar();
+    window.fecharModalObjetivo();
+    renderObjetivos();
+    window.showToast?.({ type: 'success', title: 'Salvo', message: 'Financiamento atualizado.' });
+  } catch (e) {
+    console.error(e);
+    window.showToast?.({ type: 'error', title: 'Erro', message: 'Não foi possível salvar.' });
+  }
+};
+
+/* --------------------------- Eventos da aba --------------------------- */
+
+document.addEventListener('click', async (e) => {
+  const ed = e.target.closest?.('[data-obj-editar]');
+  const ex = e.target.closest?.('[data-obj-excluir]');
+  const reg = e.target.closest?.('[data-sim-registrar]');
+  const del = e.target.closest?.('[data-extra-del]');
+
+  if (ed) { window.abrirNovoObjetivo(ed.dataset.objEditar); return; }
+
+  if (ex) {
+    const id = ex.dataset.objExcluir;
+    abrirConfirmacaoSimples({
+      title: 'Excluir financiamento?',
+      text: 'Ele some da aba Objetivos. Seus lançamentos de despesas não são afetados.',
+      confirmText: 'Excluir',
+      cancelText: 'Cancelar',
+      onConfirm: async () => {
+        window.objetivos = lista().filter(o => o.id !== id);
+        await salvar();
+        renderObjetivos();
+      }
+    });
+    return;
+  }
+
+  if (reg) {
+    const id = reg.dataset.simRegistrar;
+    const h = simulacao[id];
+    if (!h || !(h.valor > 0)) return;
+    window.objetivos = lista().map(o => o.id === id
+      ? { ...o, extras: [...(o.extras || []), { id: crypto.randomUUID(), ...h }] } : o);
+    try {
+      await salvar();
+      renderObjetivos();
+      window.showToast?.({ type: 'success', title: 'Amortização registrada', message: 'O cronograma foi atualizado.' });
+    } catch (err) {
+      console.error(err);
+      window.showToast?.({ type: 'error', title: 'Erro', message: 'Não foi possível salvar.' });
+    }
+    return;
+  }
+
+  if (del) {
+    const [oid, eid] = del.dataset.extraDel.split('|');
+    window.objetivos = lista().map(o => o.id === oid
+      ? { ...o, extras: (o.extras || []).filter(x => x.id !== eid) } : o);
+    try { await salvar(); } catch (err) { console.error(err); }
+    renderObjetivos();
+  }
+});
+
+['input', 'change'].forEach(tipo => {
+  document.addEventListener(tipo, (e) => {
+    const raiz = e.target.closest?.('[data-sim]');
+    if (!raiz || !e.target.dataset.simCampo) return;
+    const o = lista().find(x => x.id === raiz.dataset.sim);
+    if (o) renderSimulacao(o);
+  });
+});
