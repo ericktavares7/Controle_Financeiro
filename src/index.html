@@ -432,6 +432,23 @@
     </div>
   </div>
 
+  <div id="modal-extrato" class="rf-modal">
+    <div class="rf-card ext-card">
+      <h2>Importar extrato</h2>
+      <p class="rf-ajuda">Escolha o extrato em PDF do Mercado Pago. O arquivo é lido aqui no seu aparelho, nada é enviado para fora. Você revisa tudo antes de salvar.</p>
+      <label class="ext-upload">
+        <input id="ext-arquivo" type="file" accept="application/pdf,.pdf">
+      </label>
+      <p id="ext-status" class="rf-ajuda"></p>
+      <div id="ext-lista"></div>
+      <p id="ext-resumo" class="ext-resumo"></p>
+      <div class="rf-acoes">
+        <button type="button" class="btn-cancelar" onclick="fecharImportarExtrato()">Fechar</button>
+        <button type="button" id="ext-importar" class="btn-salvar" disabled>Importar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-receitas-fixas" class="rf-modal">
     <div class="rf-card">
       <h2>Receitas fixas</h2>
@@ -1287,6 +1304,15 @@
         <div>
           <strong>Receitas fixas</strong>
           <small>Salário e outras entradas que caem todo mês</small>
+        </div>
+        <i class="ph ph-caret-right"></i>
+      </button>
+
+      <button type="button" class="menu-option-btn" onclick="event.stopPropagation(); window.abrirImportarExtrato();">
+        <i class="ph ph-file-arrow-up"></i>
+        <div>
+          <strong>Importar extrato</strong>
+          <small>Traga as movimentações do Mercado Pago (PDF)</small>
         </div>
         <i class="ph ph-caret-right"></i>
       </button>
