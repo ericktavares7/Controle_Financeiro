@@ -1,4 +1,4 @@
-import { formatBRL } from './utils.js';
+import { formatBRL, parseValorBR, formatarValorInput } from './utils.js';
 
 import {
   listenFixedBills,
@@ -16,16 +16,11 @@ import { deleteField } from 'firebase/firestore';
 window.fixedBills = window.fixedBills || [];
 
 function parseMoneyBR(value) {
-  return Number(
-    String(value || '0')
-      .replace(/\./g, '')
-      .replace(',', '.')
-  ) || 0;
+  return parseValorBR(value);
 }
 
 function formatInputMoney(value) {
-  return String(value || '')
-    .replace('.', ',');
+  return value ? formatarValorInput(value) : '';
 }
 
 export function abrirModalContaFixa() {

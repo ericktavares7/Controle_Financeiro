@@ -12,6 +12,8 @@ import { Timestamp } from 'firebase/firestore';
 import {
   formatBRL,
   formatDate,
+  parseValorBR,
+  formatarValorInput,
   calcularDataFatura
 } from './utils.js';
 
@@ -20,6 +22,14 @@ import { normalizarPessoa } from './receber.js';
 import { receitaPrevista, dataDaTx } from './saldoMensal.js';
 
 let filtroBloco = 'todos';
+
+// Parcelas em centavos exatos: a última absorve a diferença para fechar o total
+function valorParcela(total, qtd, indice) {
+  const base = Math.round((total / qtd) * 100) / 100;
+  return indice < qtd - 1
+    ? base
+    : Math.round((total - base * (qtd - 1)) * 100) / 100;
+}
 
 function popularCaixinhasPagamento() {
   const select =
@@ -537,7 +547,7 @@ export function iniciarEdicaoTransacoes() {
 
     document.getElementById('edit-tx-id').value = tx.id;
     document.getElementById('edit-tx-desc').value = tx.desc || '';
-    document.getElementById('edit-tx-val').value = tx.val || '';
+    document.getElementById('edit-tx-val').value = tx.val ? formatarValorInput(tx.val) : '';
 
     const dataTx =
       tx.purchaseDate?.toDate
@@ -630,11 +640,7 @@ export function iniciarEdicaoTransacoes() {
       }
 
       const desc = document.getElementById('edit-tx-desc').value;
-      const val = Number(
-        document.getElementById('edit-tx-val').value
-          .replace(/\./g, '')
-          .replace(',', '.')
-      ) || 0;
+      const val = parseValorBR(document.getElementById('edit-tx-val').value);
 
       const dataEditada =
         criarDataLocal(document.getElementById('edit-tx-date')?.value);
@@ -839,12 +845,7 @@ const owedBy =
     const cartao =
       (window.cards || []).find(card => card.id === cardId);
 
-    const valor =
-      Number(
-        document.getElementById('input-val').value
-          .replace(/\./g, '')
-          .replace(',', '.')
-      ) || 0;
+    const valor = parseValorBR(document.getElementById('input-val').value);
 
     const descricao =
       document.getElementById('input-desc').value;
@@ -993,7 +994,7 @@ const nova = {
           ...dadosFaturaParcela,
 
           desc: `${descricao} (${i + 1}/${installments})`,
-          val: valor / installments,
+          val: valorParcela(valor, installments, i),
 
           purchaseDate: Timestamp.fromDate(dataParcela),
           createdAt: Timestamp.fromDate(dataParcela),
