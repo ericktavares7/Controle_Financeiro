@@ -6,6 +6,7 @@ import {
   saveUserSettings,
   getUserSettings
 } from './services/settingsService.js';
+import { carregarReceitasFixas } from './receitasFixas.js';
 
 import { updateProfile } from 'firebase/auth';
 
@@ -175,6 +176,8 @@ export async function carregarConfiguracoesUsuario(uid) {
       goal: settings.categoriasCustom.goal || []
     };
   }
+
+  carregarReceitasFixas(settings);
 
   if (settings.theme && window.aplicarTema) {
     window.aplicarTema(settings.theme);

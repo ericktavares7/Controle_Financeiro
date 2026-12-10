@@ -386,6 +386,7 @@ observeAuthState((user) => {
 
     unsubscribeTransactions = listenTransactions(user.uid, (txs) => {
       window.transactions = txs;
+      window.txCarregadas = true;
 
       window.atualizarDashboard?.();
 
@@ -441,6 +442,7 @@ observeAuthState((user) => {
     document.body.classList.remove('logged-in');
 
     window.transactions = [];
+    window.txCarregadas = false;
     window.invoicePayments = [];
     window.fixedBills = [];
 
