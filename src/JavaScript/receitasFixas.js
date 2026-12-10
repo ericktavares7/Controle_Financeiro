@@ -4,7 +4,7 @@ import { Timestamp } from 'firebase/firestore';
 import { auth } from './firebase.js';
 import { setTransactionWithId } from './services/transactionService.js';
 import { saveUserSettings } from './services/settingsService.js';
-import { formatBRL } from './utils.js';
+import { formatBRL, parseValorBR } from './utils.js';
 import { dataDaTx } from './saldoMensal.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => (
@@ -123,8 +123,7 @@ window.fecharReceitasFixas = function () {
 
 window.salvarReceitaFixa = async function () {
   const desc = document.getElementById('rf-desc')?.value.trim();
-  const val = Number(String(document.getElementById('rf-val')?.value || '')
-    .replace(/\./g, '').replace(',', '.'));
+  const val = parseValorBR(document.getElementById('rf-val')?.value);
   const day = Math.round(Number(document.getElementById('rf-dia')?.value));
   const startYm = document.getElementById('rf-inicio')?.value;
 

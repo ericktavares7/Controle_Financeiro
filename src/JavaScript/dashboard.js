@@ -1,4 +1,4 @@
-import { formatBRL } from './utils.js';
+import { formatBRL, parseValorBR } from './utils.js';
 import { atualizarCartoesNaTela } from './cards.js';
 import { CATS_LAZER } from './state.js';
 import { renderListaTransacoes, getFiltroBloco } from './transactions.js';
@@ -928,12 +928,7 @@ window.salvarAjusteSaldo = async function () {
 
   if (!valor) return;
 
-  const saldoReal =
-    Number(
-      valor
-        .replace(/\./g, '')
-        .replace(',', '.')
-    );
+  const saldoReal = parseValorBR(valor);
 
   if (Number.isNaN(saldoReal)) {
     alert('Valor inválido');
