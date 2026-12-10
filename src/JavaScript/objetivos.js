@@ -331,8 +331,18 @@ function renderSimulacao(o) {
   const s = Fin.simularAmortizacao(o, extras, h.extras);
   const atual = calcular(o);
   const idxProx = atual.cron.linhas.length - atual.pos.restantes;
-  const parcelaAtual = atual.cron.linhas[idxProx]?.parcela;
-  const parcelaNova = s.simulado.linhas[idxProx + (h.modo === 'parcela' ? 1 : 0)]?.parcela ?? s.simulado.linhas.at(-1)?.parcela;
+  // Parcela menor: a mudança só vale a partir do mês seguinte à primeira amortização,
+  // então comparamos nesse ponto (e daqui a 3 anos), não com a parcela de agora
+  const jPrimeira = s.simulado.linhas.findIndex((l, i) => l.extra > (atual.cron.linhas[i]?.extra || 0));
+  const jNova = Math.min(Math.max(jPrimeira + 1, idxProx), s.simulado.linhas.length - 1);
+  const parcelaNova = h.modo === 'parcela' && jPrimeira >= 0
+    ? s.simulado.linhas[jNova]?.parcela
+    : s.simulado.linhas[idxProx]?.parcela;
+  const parcelaNovaAtual = atual.cron.linhas[jNova]?.parcela;
+  const j3 = idxProx + 36;
+  const em3 = h.modo === 'parcela' && s.simulado.linhas[j3] && atual.cron.linhas[j3]
+    ? `Em ${Fin.formatarYm(s.simulado.linhas[j3].ym)}: ${formatBRL(s.simulado.linhas[j3].parcela)} (sem amortizar: ${formatBRL(atual.cron.linhas[j3].parcela)})`
+    : '';
   const totalAmortizado = s.simulado.linhas.reduce((a, l) => a + l.extra, 0) - atual.cron.linhas.reduce((a, l) => a + l.extra, 0);
   const porReal = totalAmortizado > 0 ? s.economiaJuros / totalAmortizado : 0;
   const boa = s.economiaJuros > 0;
@@ -354,9 +364,11 @@ function renderSimulacao(o) {
           : `quita em ${Fin.formatarYm(s.novaQuitacaoYm)} (antes: ${Fin.formatarYm(s.atual.quitacaoYm)})`}</em>
       </div>
       <div class="obj-tile">
-        <small>📉 Parcela</small>
+        <small>📉 ${h.modo === 'parcela' ? 'Parcela depois de amortizar' : 'Parcela'}</small>
         <strong>${formatBRL(parcelaNova ?? 0)}</strong>
-        <em>${h.modo === 'parcela' ? `hoje: ${formatBRL(parcelaAtual ?? 0)}` : 'continua igual'}</em>
+        <em>${h.modo === 'parcela' && jPrimeira >= 0
+          ? `a partir de ${Fin.formatarYm(s.simulado.linhas[jNova].ym)} (sem amortizar: ${formatBRL(parcelaNovaAtual ?? 0)})${em3 ? '<br>' + em3 : ''}`
+          : 'continua igual'}</em>
       </div>
     </div>
     <p class="obj-sim-resumo">
