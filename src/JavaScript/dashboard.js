@@ -56,7 +56,8 @@ export function atualizarDashboard() {
   renderListaTransacoes(dadosFiltrados);
   window.renderCategoriasGrafico?.(dadosExibicao);
 
-  let rec = 0, des = 0, desSaldo = 0, res = 0, lazer = 0, ajusteSaldo = 0;
+  let rec = 0, des = 0, desNos = 0, desSaldo = 0, res = 0, lazer = 0, ajusteSaldo = 0;
+  // desNos / lazer = só gastos NOSSOS (compras de outras pessoas no cartão ficam de fora)
 
   function getSaldoCaixinha(caixinha) {
     const totalGasto =
@@ -84,7 +85,10 @@ export function atualizarDashboard() {
       if (t.paymentMethod !== 'credit' && t.paymentMethod !== 'goal') {
         desSaldo += valor;
       }
-      if (bloco === 'lazer') lazer += valor;
+      if (!t.owedBy) {
+        desNos += valor;
+        if (bloco === 'lazer') lazer += valor;
+      }
     } else if (t.type === 'goal') {
       res += getSaldoCaixinha(t);
     } else if (t.type === 'adjustment') {
@@ -134,7 +138,7 @@ export function atualizarDashboard() {
       recAnt += valor;
     } else if (t.type === 'expense') {
       if (t.paymentMethod !== 'credit' && t.paymentMethod !== 'goal') desAnt += valor;
-      if (bloco === 'lazer') lazerAnt += valor;
+      if (bloco === 'lazer' && !t.owedBy) lazerAnt += valor;
     } else if (t.type === 'goal') {
       resAnt += getSaldoCaixinha(t);
     }
@@ -151,7 +155,7 @@ export function atualizarDashboard() {
     mesesNomes[mesAnterior]
   );
 
-  const essencialReal = des - lazer;
+  const essencialReal = desNos - lazer;
   atualizarGraficoDonut(essencialReal, lazer, res);
 
   const mesReceita = document.getElementById('mes-receita');
@@ -210,9 +214,9 @@ export function atualizarDashboard() {
   iniciarAReceber();
   renderAReceber();
   atualizarInsightsTopo({ rec: baseReceitaMetas, desImpactoSaldo, res, lazer });
-  atualizarMetasIA(baseReceitaMetas, des, res, lazer, dadosExibicao);
+  atualizarMetasIA(baseReceitaMetas, desNos, res, lazer, dadosExibicao);
   atualizarCartoesNaTela(window.cards || []);
-  atualizarPoupanca(baseReceitaMetas, des, res);
+  atualizarPoupanca(baseReceitaMetas, desNos, res);
   window.atualizarBadgeEventos?.();
 }
 
@@ -300,6 +304,7 @@ function montarSubcategorias(dadosExibicao, blocoAlvo) {
 
   dadosExibicao.forEach(t => {
     if (t.type !== 'expense' && t.type !== 'goal') return;
+    if (t.type === 'expense' && t.owedBy) return; // dívida de outra pessoa não entra na regra
 
     const catNorm = String(t.cat || '').toLowerCase().trim();
     const bloco = t.financialCategory || (CATS_LAZER.includes(catNorm) ? 'lazer' : 'essencial');
