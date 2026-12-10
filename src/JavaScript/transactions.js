@@ -17,6 +17,7 @@ import {
 
 import { CATS_LAZER } from './state.js';
 import { normalizarPessoa } from './receber.js';
+import { receitaPrevista, dataDaTx } from './saldoMensal.js';
 
 let filtroBloco = 'todos';
 
@@ -97,7 +98,7 @@ export async function ajustarSaldoAtual(valorReal) {
 
   // Usa exatamente o mesmo saldo mostrado no cabeçalho (calculado no dashboard),
   // para o ajuste nunca divergir do que aparece na tela
-  const saldoCalculadoAtual = Number(window.saldoMesAtual) || 0;
+  const saldoCalculadoAtual = Number(window.movimentoMesAtual) || 0;
 
   const ajusteNecessario =
     Math.round((valor - saldoCalculadoAtual) * 100) / 100;
@@ -219,6 +220,7 @@ export function renderListaTransacoes(lista) {
 
           <span class="tx-meta">
             ${t.cat || 'Geral'}${paymentInfo} • ${formatDate(t.createdAt)}
+            ${receitaPrevista(t) ? `<span class="owed-tag">⏳ cai dia ${dataDaTx(t).getDate()}</span>` : ''}
             ${t.owedBy ? `<span class="owed-tag ${t.owedPaid ? 'owed-tag--ok' : ''}">${t.owedPaid ? '✓ ' : '👤 '}${String(t.owedBy).replace(/[<>&"']/g, '')}${t.owedPaid ? ' pagou' : ' vai pagar'}</span>` : ''}
           </span>
         </div>
@@ -473,6 +475,13 @@ export async function deletarTransacao(id) {
       cancelText: 'Cancelar',
 
       onConfirm: async () => {
+        if (tx.fixedIncomeId) {
+          const d = dataDaTx(tx);
+          await window.pularReceitaFixaMes?.(
+            tx.fixedIncomeId,
+            `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+          );
+        }
         await deleteTransaction(id);
       }
     });

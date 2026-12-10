@@ -8,7 +8,8 @@ import {
   deleteDoc,
   doc,
   updateDoc,
-  getDocs
+  getDocs,
+  setDoc
 } from 'firebase/firestore';
 
 import { db, auth } from '../firebase.js';
@@ -23,6 +24,15 @@ export async function addTransaction(data) {
 
   return docRef;
 }
+// Cria com id fixo (evita duplicar, ex.: receita fixa do mês)
+export async function setTransactionWithId(id, data) {
+  if (!auth.currentUser) return null;
+  await setDoc(doc(db, 'transacoes', id), {
+    ...data,
+    userId: auth.currentUser.uid
+  });
+}
+
 export function listenTransactions(uid, callback) {
   const q = query(
     collection(db, 'transacoes'),

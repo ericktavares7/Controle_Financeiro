@@ -4,6 +4,8 @@ import { CATS_LAZER } from './state.js';
 import { renderListaTransacoes, getFiltroBloco } from './transactions.js';
 import { atualizarGraficoDonut, atualizarComparativo } from './charts.js';
 import { getMesSelecionado } from './utils.js';
+import { saldoDoMes } from './saldoMensal.js';
+import { gerarReceitasFixas } from './receitasFixas.js';
 import { renderAReceber, iniciarAReceber, resumoAReceber } from './receber.js';
 import { isInvoicePaid } from './services/invoiceService.js';
 
@@ -107,8 +109,17 @@ export function atualizarDashboard() {
   const desImpactoSaldo = desSaldo + faturasPagas;
 
   // Saldo real: receita + ajuste (pode ser + ou -) - despesas de saldo - reserva
-  const saldoReal = rec + ajusteSaldo - desImpactoSaldo - res;
+  // Saldo com acúmulo dos meses anteriores; receita fixa só entra a partir do dia em que cai
+  const { carry, mov, saldo: saldoReal, ancorado } = saldoDoMes(anoFiltro, mesFiltro);
   window.saldoMesAtual = saldoReal;
+  window.movimentoMesAtual = mov;
+
+  const infoAcum = document.getElementById('saldo-acumulado-info');
+  if (infoAcum) {
+    infoAcum.textContent = !ancorado && Math.abs(carry) >= 0.005
+      ? `Inclui ${formatBRL(carry)} que ${carry >= 0 ? 'sobraram' : 'faltaram'} dos meses anteriores`
+      : '';
+  }
 
   // Base para metas: só receita real, ajuste não entra no cálculo de metas
   const baseReceitaMetas = rec;
@@ -218,6 +229,7 @@ export function atualizarDashboard() {
   atualizarCartoesNaTela(window.cards || []);
   atualizarPoupanca(baseReceitaMetas, desNos, res);
   window.atualizarBadgeEventos?.();
+  gerarReceitasFixas(anoFiltro, mesFiltro);
 }
 
 function atualizarInsightSaldo(select, rec, desImpactoSaldo, res) {

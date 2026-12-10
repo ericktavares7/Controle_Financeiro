@@ -73,6 +73,7 @@ import {
 } from './transactions.js';
 
 import { atualizarDashboard } from './dashboard.js';
+import './receitasFixas.js';
 
 import {
   criarGraficoDonut

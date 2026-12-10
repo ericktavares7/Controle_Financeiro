@@ -382,6 +382,29 @@
 
   </div>
 
+  <div id="modal-receitas-fixas" class="rf-modal">
+    <div class="rf-card">
+      <h2>Receitas fixas</h2>
+      <p class="rf-ajuda">Cadastre uma vez. Todo mês o app lança a receita e ela entra no saldo a partir do dia em que cai.</p>
+
+      <div id="rf-lista"></div>
+
+      <div class="rf-form">
+        <input id="rf-desc" type="text" maxlength="40" placeholder="Nome (ex.: Salário)">
+        <input id="rf-val" type="text" inputmode="decimal" placeholder="Valor (ex.: 3.854,00)">
+        <input id="rf-dia" type="number" min="1" max="31" inputmode="numeric" placeholder="Dia do mês em que cai (1 a 31)">
+        <label class="rf-label">Começa em
+          <input id="rf-inicio" type="month">
+        </label>
+      </div>
+
+      <div class="rf-actions">
+        <button type="button" class="btn-cancelar" onclick="fecharReceitasFixas()">Fechar</button>
+        <button type="button" class="btn-salvar" onclick="salvarReceitaFixa()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-ajuste-saldo">
 
     <div class="modal-content">
@@ -964,6 +987,7 @@
 
             <span id="insight-saldo" class="insight-saldo">
             </span>
+            <small id="saldo-acumulado-info" class="saldo-acumulado-info"></small>
 
           </div>
 
@@ -1181,6 +1205,15 @@
         <div>
           <strong>Regras financeiras</strong>
           <small>Ajusta sua estratégia 70/20/10</small>
+        </div>
+        <i class="ph ph-caret-right"></i>
+      </button>
+
+      <button type="button" class="menu-option-btn" onclick="event.stopPropagation(); window.abrirReceitasFixas();">
+        <i class="ph ph-calendar-check"></i>
+        <div>
+          <strong>Receitas fixas</strong>
+          <small>Salário e outras entradas que caem todo mês</small>
         </div>
         <i class="ph ph-caret-right"></i>
       </button>
