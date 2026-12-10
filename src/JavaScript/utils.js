@@ -83,7 +83,7 @@ export function formatarValorInput(valor) {
 }
 
 // Ao sair do campo de dinheiro, deixa no formato 1.234,56
-const CAMPOS_DINHEIRO = ['input-val', 'edit-tx-val', 'rf-val', 'fixed-bill-value', 'ajuste-saldo-input'];
+const CAMPOS_DINHEIRO = ['input-val', 'edit-tx-val', 'rf-val', 'fixed-bill-value', 'ajuste-saldo-input', 'obj-valor', 'obj-seguro', 'obj-imovel'];
 document.addEventListener('focusout', (e) => {
   const el = e.target;
   if (!el || !CAMPOS_DINHEIRO.includes(el.id) || !String(el.value).trim()) return;

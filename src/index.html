@@ -382,6 +382,56 @@
 
   </div>
 
+  <div id="modal-objetivo" class="rf-modal">
+    <div class="rf-card">
+      <h2 id="obj-titulo-modal">Novo financiamento</h2>
+      <p class="rf-ajuda">Use os dados do contrato (ou da simulação do banco). Dá para editar depois.</p>
+      <input type="hidden" id="obj-id">
+      <div class="rf-form">
+        <label class="rf-label">Nome
+          <input id="obj-nome" type="text" maxlength="50" placeholder="Financiamento do apartamento">
+        </label>
+        <label class="rf-label">Valor financiado (R$)
+          <input id="obj-valor" type="text" inputmode="decimal" placeholder="Ex.: 300.000,00">
+        </label>
+        <label class="rf-label">Juros ao ano (%)
+          <input id="obj-taxa" type="text" inputmode="decimal" placeholder="Ex.: 10,5">
+        </label>
+        <label class="rf-label">Essa taxa é
+          <select id="obj-taxa-tipo">
+            <option value="nominal">Nominal (o banco divide por 12)</option>
+            <option value="efetiva">Efetiva ao ano</option>
+          </select>
+        </label>
+        <label class="rf-label">Prazo (meses)
+          <input id="obj-prazo" type="number" min="1" max="480" inputmode="numeric" placeholder="Ex.: 360">
+        </label>
+        <label class="rf-label">Sistema de amortização
+          <select id="obj-sistema">
+            <option value="SAC">SAC (parcela começa alta e diminui)</option>
+            <option value="PRICE">Price (parcela fixa)</option>
+          </select>
+        </label>
+        <label class="rf-label">Primeira parcela em
+          <input id="obj-inicio" type="month">
+        </label>
+        <label class="rf-label">Dia do vencimento
+          <input id="obj-dia" type="number" min="1" max="28" inputmode="numeric" placeholder="5">
+        </label>
+        <label class="rf-label">Seguros e taxas por mês (R$) <small>opcional</small>
+          <input id="obj-seguro" type="text" inputmode="decimal" placeholder="Ex.: 85,00">
+        </label>
+        <label class="rf-label">Valor do imóvel (R$) <small>opcional</small>
+          <input id="obj-imovel" type="text" inputmode="decimal" placeholder="Ex.: 380.000,00">
+        </label>
+      </div>
+      <div class="rf-actions">
+        <button type="button" class="btn-cancelar" onclick="fecharModalObjetivo()">Cancelar</button>
+        <button type="button" class="btn-salvar" onclick="salvarObjetivo()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-receitas-fixas" class="rf-modal">
     <div class="rf-card">
       <h2>Receitas fixas</h2>
@@ -449,6 +499,7 @@
           <ul>
             <li><button class="tab-btn active" data-tab="overview">Visão Geral</button></li>
             <li><button class="tab-btn" data-tab="transacoes">Transações</button></li>
+            <li><button class="tab-btn" data-tab="objetivos">Objetivos</button></li>
             <li><button class="tab-btn" data-tab="ia">IA Financeira</button></li>
           </ul>
         </nav>
@@ -1070,6 +1121,19 @@
 
     </section>
 
+    <section class="tab-section" id="tab-objetivos">
+      <div class="obj-container">
+        <div class="obj-cabecalho">
+          <div>
+            <h3>Objetivos</h3>
+            <span class="tx-meta">financiamento: quanto falta pagar, juros e amortização</span>
+          </div>
+          <button type="button" class="obj-add-btn" onclick="window.abrirNovoObjetivo()">+ Novo</button>
+        </div>
+        <div id="obj-lista"></div>
+      </div>
+    </section>
+
     <section class="tab-section" id="tab-ia">
       <div class="chat-layout">
 
@@ -1205,6 +1269,15 @@
         <div>
           <strong>Regras financeiras</strong>
           <small>Ajusta sua estratégia 70/20/10</small>
+        </div>
+        <i class="ph ph-caret-right"></i>
+      </button>
+
+      <button type="button" class="menu-option-btn" onclick="event.stopPropagation(); window.fecharBottomPanels?.(); document.querySelector('.tab-btn[data-tab=objetivos]')?.click();">
+        <i class="ph ph-flag-checkered"></i>
+        <div>
+          <strong>Objetivos</strong>
+          <small>Financiamento, juros e amortização</small>
         </div>
         <i class="ph ph-caret-right"></i>
       </button>

@@ -74,6 +74,8 @@ import {
 
 import { atualizarDashboard } from './dashboard.js';
 import './receitasFixas.js';
+import './objetivos.js';
+import '../Styles/objetivos.css';
 
 import {
   criarGraficoDonut
@@ -298,7 +300,7 @@ window.alternarOrdemFiltro = () => {
 function iniciarSwipeTabsMobile() {
   if (window.innerWidth > 768) return;
 
-  const tabs = ['overview', 'transacoes', 'ia'];
+  const tabs = ['overview', 'transacoes', 'objetivos', 'ia'];
 
   let startX = 0;
   let startY = 0;
@@ -326,7 +328,7 @@ function iniciarSwipeTabsMobile() {
     const touchTarget = e.target;
 
     const insideHorizontalScroll = touchTarget.closest(
-      '.wallet-cards-list, .canvas-wrapper'
+      '.wallet-cards-list, .canvas-wrapper, .obj-canvas, .obj-sim-form'
     );
 
     if (insideHorizontalScroll) {
@@ -492,6 +494,10 @@ function iniciarTabs() {
 
       if (target === 'transacoes') {
         window.atualizarDashboard?.();
+      }
+
+      if (target === 'objetivos') {
+        window.renderObjetivos?.();
       }
     });
   });
