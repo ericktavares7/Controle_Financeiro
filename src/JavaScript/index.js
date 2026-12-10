@@ -88,6 +88,7 @@ import {
 import {
   abrirConfirmacaoSimples,
   abrirConfirmacaoParcelas,
+  escolherEscopoEdicao,
   fecharConfirmacao,
   iniciarConfirmacao
 } from './confirm.js';
@@ -162,6 +163,7 @@ window.fecharModalCartao = fecharModalCartao;
 
 window.abrirConfirmacaoSimples = abrirConfirmacaoSimples;
 window.abrirConfirmacaoParcelas = abrirConfirmacaoParcelas;
+window.escolherEscopoEdicao = escolherEscopoEdicao;
 window.fecharConfirmacao = fecharConfirmacao;
 
 window.toggleConfigIA = toggleConfigIA;
