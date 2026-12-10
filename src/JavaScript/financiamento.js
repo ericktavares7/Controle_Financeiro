@@ -28,7 +28,7 @@ function parcelaPrice(saldo, i, restantes) {
 
 /**
  * f: { valor, taxaAnual, taxaTipo, prazo, sistema:'SAC'|'PRICE', primeiraParcela:'AAAA-MM', seguroMensal }
- * extras: [{ ym, valor, modo:'prazo'|'parcela', recorrente? }]
+ * extras: [{ ym, valor, modo:'prazo'|'parcela', recorrente?, anual?, mes? }]
  *   - 'prazo': a parcela segue igual e o financiamento acaba antes
  *   - 'parcela': o prazo segue igual e a parcela diminui
  *   - recorrente: o mesmo valor é amortizado todo mês, a partir de ym
@@ -67,7 +67,10 @@ export function gerarCronograma(f, extras = []) {
     extras.forEach(e => {
       if (!e || !(Number(e.valor) > 0) || !e.ym) return;
       const ini = Math.max(ymParaIndice(e.ym), base);
-      const vale = e.recorrente ? idx >= ini : idx === ini || (k === 1 && ymParaIndice(e.ym) < base);
+      // anual: todo ano no mês escolhido (ex.: 13º em dezembro, PIS em fevereiro)
+      const vale = e.anual
+        ? idx >= ini && (idx % 12) + 1 === Number(e.mes)
+        : e.recorrente ? idx >= ini : idx === ini || (k === 1 && ymParaIndice(e.ym) < base);
       if (!vale || saldo <= 0.005) return;
       const v = Math.min(Number(e.valor), saldo);
       saldo -= v;
@@ -157,7 +160,7 @@ export function jurosProximos12(cron, pos) {
 // "E se eu amortizar?": compara o cronograma atual com um que inclui a amortização
 export function simularAmortizacao(f, extrasRegistradas, hipotese) {
   const atual = gerarCronograma(f, extrasRegistradas);
-  const simulado = gerarCronograma(f, [...extrasRegistradas, hipotese]);
+  const simulado = gerarCronograma(f, [...extrasRegistradas, ...(Array.isArray(hipotese) ? hipotese : [hipotese])]);
   return {
     atual,
     simulado,
@@ -181,3 +184,5 @@ export function formatarPrazo(meses) {
   if (m) partes.push(`${m} ${m > 1 ? 'meses' : 'mês'}`);
   return partes.join(' e ') || '0 mês';
 }
+
+export const NOMES_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
