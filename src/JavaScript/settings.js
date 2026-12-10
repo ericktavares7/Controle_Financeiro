@@ -8,6 +8,7 @@ import {
 } from './services/settingsService.js';
 import { carregarReceitasFixas } from './receitasFixas.js';
 import { carregarObjetivos } from './objetivos.js';
+import { carregarRegrasExtrato } from './importarExtrato.js';
 
 import { updateProfile } from 'firebase/auth';
 
@@ -180,6 +181,7 @@ export async function carregarConfiguracoesUsuario(uid) {
 
   carregarReceitasFixas(settings);
   carregarObjetivos(settings);
+  carregarRegrasExtrato(settings);
 
   if (settings.theme && window.aplicarTema) {
     window.aplicarTema(settings.theme);

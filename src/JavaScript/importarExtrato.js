@@ -1,6 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 import { auth } from './firebase.js';
 import { setTransactionWithId } from './services/transactionService.js';
+import { saveUserSettings } from './services/settingsService.js';
 import { formatBRL } from './utils.js';
 import { dataDaTx } from './saldoMensal.js';
 import { lerLinhasExtrato, classificarMovimento } from './extratoMP.js';
@@ -9,6 +10,20 @@ const CATS_DESPESA = ['Alimentação', 'Transporte', 'Lazer', 'Moradia', 'Energi
 const CATS_RECEITA = ['Salário', 'Freelance', 'Investimentos', 'Presente', 'Extra'];
 
 let itens = [];
+
+// Categorias que o usuário já escolheu por destinatário (ex.: "age" → Moradia)
+const chaveRegra = (desc) => String(desc || '')
+  .replace(/^(Pagamento com Pix|Pix enviado|Pix recebido|Pagamento de conta)\s+/i, '')
+  .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+export function carregarRegrasExtrato(settings) {
+  window.regrasExtrato = settings?.regrasExtrato && typeof settings.regrasExtrato === 'object' ? settings.regrasExtrato : {};
+}
+
+function aplicarRegras(m) {
+  const r = (window.regrasExtrato || {})[chaveRegra(m.desc)];
+  return r && r.tipo === m.tipo && !m.ignorar ? { ...m, cat: r.cat, aviso: m.aviso || "Categoria lembrada" } : m;
+}
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (id) => document.getElementById(id);
@@ -102,7 +117,7 @@ async function aoEscolherArquivo(e) {
       status.textContent = 'Não encontrei movimentações. Use o extrato em PDF do Mercado Pago.';
       itens = []; render(); return;
     }
-    itens = marcarExistentes(linhas.map(classificarMovimento));
+    itens = marcarExistentes(linhas.map(classificarMovimento).map(aplicarRegras));
     status.textContent = `${linhas.length} movimentações encontradas. Revise e confirme.`;
     render();
   } catch (err) {
@@ -150,6 +165,12 @@ document.addEventListener('change', (e) => {
   const chk = e.target.dataset?.extChk;
   if (chk !== undefined) { itens[chk].marcar = e.target.checked; render(); }
   const cat = e.target.dataset?.extCat;
-  if (cat !== undefined) itens[cat].cat = e.target.value;
+  if (cat !== undefined) {
+    const i = itens[cat];
+    i.cat = e.target.value;
+    // lembra para as próximas importações (mesmo destinatário)
+    window.regrasExtrato = { ...(window.regrasExtrato || {}), [chaveRegra(i.desc)]: { tipo: i.tipo, cat: i.cat } };
+    saveUserSettings({ regrasExtrato: window.regrasExtrato });
+  }
 });
 document.addEventListener('click', (e) => { if (e.target.id === 'ext-importar') importar(); });
