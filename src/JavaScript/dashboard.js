@@ -174,7 +174,7 @@ export function atualizarDashboard() {
   const mesSaldo = document.getElementById('mes-saldo');
 
   if (mesReceita) mesReceita.textContent = formatBRL(rec);
-  if (mesDespesa) mesDespesa.textContent = formatBRL(des);
+  if (mesDespesa) mesDespesa.textContent = formatBRL(desNos);
   if (mesSaldo) mesSaldo.textContent = formatBRL(saldoReal);
 
   const headerSaldo = document.getElementById('header-saldo-badge');
