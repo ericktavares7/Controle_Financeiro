@@ -159,3 +159,13 @@ document.addEventListener('click', async (e) => {
   renderLista();
   try { await salvarRegras(); } catch (err) { console.error(err); }
 });
+
+// Edição de uma receita fixa propagada: atualiza a regra (vale para os próximos meses)
+export async function atualizarRegraReceitaFixa(regraId, { desc, val, day }) {
+  const r = regras().find(x => x.id === regraId);
+  if (!r) return;
+  if (desc) r.desc = desc;
+  if (val > 0) r.val = val;
+  if (day >= 1 && day <= 31) r.day = day;
+  await salvarRegras();
+}

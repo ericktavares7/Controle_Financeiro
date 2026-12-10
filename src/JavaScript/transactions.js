@@ -18,6 +18,74 @@ import {
 import { CATS_LAZER } from './state.js';
 import { normalizarPessoa } from './receber.js';
 import { receitaPrevista, dataDaTx } from './saldoMensal.js';
+import { atualizarRegraReceitaFixa } from './receitasFixas.js';
+
+const SUFIXO_RECORRENCIA = /\s\((\d+\/\d+|fixa)\)\s*$/;
+const descSemSufixo = (d) => String(d || '').replace(SUFIXO_RECORRENCIA, '').trim();
+const sufixoDe = (d) => (String(d || '').match(SUFIXO_RECORRENCIA) || [''])[0];
+
+// Outros lançamentos do mesmo grupo (parcelas, gasto fixo ou receita fixa)
+function irmaosDoGrupo(tx) {
+  const campo = tx.installmentGroupId ? 'installmentGroupId'
+    : tx.fixedGroupId ? 'fixedGroupId'
+      : tx.fixedIncomeId ? 'fixedIncomeId' : null;
+  if (!campo) return [];
+  return (window.transactions || []).filter(t => t[campo] === tx[campo] && t.id !== tx.id);
+}
+
+// Aplica nos outros meses o que foi editado, mantendo o sufixo (2/6), data e status de cada um
+async function propagarEdicao(tx, novo, escopo) {
+  const dataBase = dataDaTx(tx);
+  let alvos = irmaosDoGrupo(tx);
+  if (escopo === 'next') alvos = alvos.filter(t => dataDaTx(t) > dataBase);
+
+  const baseDesc = descSemSufixo(novo.desc);
+  const diaMudou = novo.data.getDate() !== dataBase.getDate();
+  const cartao = (window.cards || []).find(c => c.id === novo.cardId);
+
+  await Promise.all(alvos.map(t => {
+    const dados = {
+      desc: `${baseDesc}${sufixoDe(t.desc)}`,
+      val: novo.val
+    };
+
+    if (tx.type === 'expense') {
+      dados.paymentMethod = novo.paymentMethod;
+      dados.cardId = novo.cardId;
+      dados.financialCategory = novo.financialCategory;
+      dados.owedBy = novo.owedBy || null;
+      dados.owedPaid = novo.owedBy ? Boolean(t.owedPaid && t.owedBy === novo.owedBy) : false;
+    }
+
+    let dataSib = dataDaTx(t);
+    if (diaMudou) {
+      const ultimo = new Date(dataSib.getFullYear(), dataSib.getMonth() + 1, 0).getDate();
+      dataSib = new Date(dataSib.getFullYear(), dataSib.getMonth(), Math.min(novo.data.getDate(), ultimo), 12, 0, 0);
+      dados.purchaseDate = Timestamp.fromDate(dataSib);
+      dados.createdAt = Timestamp.fromDate(dataSib);
+    }
+
+    if (tx.type === 'expense') {
+      Object.assign(dados,
+        novo.paymentMethod === 'credit' && cartao
+          ? calcularDadosFaturaCartao(dataSib, cartao)
+          : { invoiceYear: null, invoiceMonth: null, invoiceDueDate: null, cardClosingDay: null, cardDueDay: null });
+    }
+
+    return updateTransaction(t.id, dados);
+  }));
+
+  if (tx.fixedIncomeId) {
+    await atualizarRegraReceitaFixa(tx.fixedIncomeId, {
+      desc: baseDesc, val: novo.val, day: novo.data.getDate()
+    });
+  }
+
+  window.showToast?.({
+    type: 'success', title: 'Atualizado',
+    message: `Mudança aplicada em ${alvos.length} outro${alvos.length === 1 ? '' : 's'} mês(es).`
+  });
+}
 
 let filtroBloco = 'todos';
 
@@ -763,6 +831,40 @@ export function iniciarEdicaoTransacoes() {
                 : fixedMonths
           });
         }
+      }
+
+      // Lançamento recorrente (parcelas, gasto fixo, receita fixa): perguntar se vale p/ outros meses
+      const irmaos = irmaosDoGrupo(tx);
+      const dataAnterior = dataDaTx(tx);
+      const mudouAlgo =
+        descSemSufixo(desc) !== descSemSufixo(tx.desc) ||
+        val !== (Number(tx.val) || 0) ||
+        dataEditada.getDate() !== dataAnterior.getDate() ||
+        (tx.type === 'expense' && (
+          paymentMethod !== (tx.paymentMethod || 'debit') ||
+          (cardId || null) !== (tx.cardId || null) ||
+          financialCategory !== (tx.financialCategory || financialCategory) ||
+          (owedBy || '') !== (tx.owedBy || '')
+        ));
+
+      if (irmaos.length && mudouAlgo) {
+        fecharModalEditarTx();
+        const escopo = await window.escolherEscopoEdicao?.({ total: irmaos.length });
+
+        if (escopo === 'next' || escopo === 'all') {
+          try {
+            await propagarEdicao(tx, {
+              desc, val, paymentMethod, cardId, owedBy, financialCategory, data: dataEditada
+            }, escopo);
+          } catch (err) {
+            console.error('Erro ao aplicar nos outros meses:', err);
+            window.showToast?.({
+              type: 'error', title: 'Erro',
+              message: 'Salvou este mês, mas não conseguiu atualizar os outros.'
+            });
+          }
+        }
+        return;
       }
 
       fecharModalEditarTx();
