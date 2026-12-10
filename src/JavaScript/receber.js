@@ -39,6 +39,11 @@ function dataTx(t) {
   return d.getTime();
 }
 
+function noMes(t, ano, mes) {
+  const d = new Date(dataTx(t));
+  return d.getFullYear() === ano && d.getMonth() === mes;
+}
+
 export function renderAReceber() {
   const card = document.getElementById('a-receber-card');
   const lista = document.getElementById('a-receber-lista');
@@ -51,39 +56,53 @@ export function renderAReceber() {
   }
   if (!card || !lista) return;
 
-  const comPendencia = pessoas.filter(p => p.pendentes.length);
-  if (!comPendencia.length) {
+  const [ano, mes] = (document.getElementById('filtro-mes')?.value || '').split('-').map(Number);
+
+  // Só o mês selecionado; o que está em outros meses vira um aviso
+  const doMes = pessoas.map(p => {
+    const pendentes = p.pendentes.filter(t => noMes(t, ano, mes));
+    const recebidos = p.recebidos.filter(t => noMes(t, ano, mes));
+    const soma = (arr) => arr.reduce((a, t) => a + (Number(t.val) || 0), 0);
+    return { nome: p.nome, pendentes, totalPendente: soma(pendentes), totalRecebido: soma(recebidos) };
+  }).filter(p => p.pendentes.length);
+
+  const pendentesOutros = pessoas.flatMap(p => p.pendentes).filter(t => !noMes(t, ano, mes));
+  const totalOutros = pendentesOutros.reduce((a, t) => a + (Number(t.val) || 0), 0);
+
+  if (!doMes.length && !pendentesOutros.length) {
     card.hidden = true;
     lista.innerHTML = '';
     return;
   }
 
   card.hidden = false;
-  const total = comPendencia.reduce((a, p) => a + p.totalPendente, 0);
+  const total = doMes.reduce((a, p) => a + p.totalPendente, 0);
   const totalEl = document.getElementById('a-receber-total');
   if (totalEl) totalEl.textContent = formatBRL(total);
 
   // Quanto sobra do mês: hoje (com tudo no cartão) e quando receberem o que é de terceiros
-  const [ano, mes] = (document.getElementById('filtro-mes')?.value || '').split('-').map(Number);
-  const doMes = comPendencia.flatMap(p => p.pendentes).filter(t => {
-    const d = new Date(dataTx(t));
-    return d.getFullYear() === ano && d.getMonth() === mes;
-  }).reduce((a, t) => a + (Number(t.val) || 0), 0);
   const saldo = Number(window.saldoMesAtual) || 0;
   const proj = document.getElementById('a-receber-projecao');
   if (proj) {
-    proj.innerHTML = doMes > 0 ? `
+    proj.innerHTML = total > 0 ? `
       <div><span>Sobra do mês hoje (com tudo no cartão)</span><strong>${formatBRL(saldo)}</strong></div>
-      <div><span>Quando receberem ${formatBRL(doMes)} deste mês</span><strong class="receber-proj-ok">${formatBRL(saldo + doMes)}</strong></div>`
+      <div><span>Quando receberem ${formatBRL(total)} deste mês</span><strong class="receber-proj-ok">${formatBRL(saldo + total)}</strong></div>`
       : '';
   }
 
-  lista.innerHTML = comPendencia.map(p => `
+  const aviso = pendentesOutros.length
+    ? `<p class="receber-outros">Em outros meses (não somado acima): ${formatBRL(totalOutros)} em ${pendentesOutros.length} compra${pendentesOutros.length > 1 ? 's' : ''} a receber.</p>`
+    : '';
+  const vazio = !doMes.length
+    ? '<p class="receber-vazio">Nada a receber neste mês.</p>'
+    : '';
+
+  lista.innerHTML = vazio + doMes.map(p => `
     <div class="receber-pessoa" data-pessoa="${esc(p.nome)}">
       <div class="receber-pessoa-head">
         <div>
           <strong>${esc(p.nome)}</strong>
-          <span class="receber-sub">${p.pendentes.length} compra${p.pendentes.length > 1 ? 's' : ''} no cartão</span>
+          <span class="receber-sub">${p.pendentes.length} compra${p.pendentes.length > 1 ? 's' : ''} neste mês</span>
         </div>
         <span class="receber-valor">${formatBRL(p.totalPendente)}</span>
       </div>
@@ -99,10 +118,10 @@ export function renderAReceber() {
           </div>`).join('')}
       </div>
       <button type="button" class="receber-tudo" data-receber-pessoa="${esc(p.nome)}">
-        Recebi tudo de ${esc(p.nome)}
+        Recebi tudo de ${esc(p.nome)} (deste mês)
       </button>
-      ${p.totalRecebido > 0 ? `<small class="receber-ja">Já recebido: ${formatBRL(p.totalRecebido)}</small>` : ''}
-    </div>`).join('');
+      ${p.totalRecebido > 0 ? `<small class="receber-ja">Já recebido neste mês: ${formatBRL(p.totalRecebido)}</small>` : ''}
+    </div>`).join('') + aviso;
 }
 
 async function marcarRecebido(ids) {
@@ -144,8 +163,10 @@ export function iniciarAReceber() {
         await marcarRecebido([um.dataset.receberId]);
       } else if (tudo) {
         const nome = tudo.dataset.receberPessoa;
+        const [ano, mes] = (document.getElementById('filtro-mes')?.value || '').split('-').map(Number);
         const p = resumoAReceber().find(x => x.nome === nome);
-        if (p?.pendentes.length) await marcarRecebido(p.pendentes.map(t => t.id));
+        const ids = (p?.pendentes || []).filter(t => noMes(t, ano, mes)).map(t => t.id);
+        if (ids.length) await marcarRecebido(ids);
       }
     } catch (err) {
       console.error(err);

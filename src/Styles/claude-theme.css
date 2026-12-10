@@ -690,3 +690,5 @@ body .alert-chip.info, body.light-mode .alert-chip.info, body.light-mode .alert-
 .receber-proj span { color: var(--txt-secundario); }
 .receber-proj strong { white-space: nowrap; }
 .receber-proj-ok { color: var(--success) !important; }
+.receber-outros, .receber-vazio { margin: 12px 0 0; font-size: 13px; color: var(--txt-secundario); text-align: center; }
+.receber-outros { padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
