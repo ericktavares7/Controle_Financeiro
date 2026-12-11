@@ -752,3 +752,24 @@ body.light-mode .rf-card { background: #fff; }
 .ext-val{font-weight:700;white-space:nowrap}
 .ext-pos{color:var(--success)}.ext-neg{color:var(--danger)}
 .ext-resumo{margin:12px 0;font-size:13px}
+
+/* Menu (Configurações) no celular: o painel rola sozinho e a tela de trás fica parada */
+@media (max-width: 768px) {
+  #menu-panel.bottom-panel.active {
+    position: fixed !important;
+    inset: 0 !important;
+    bottom: 0 !important;
+    transform: none !important;
+    height: 100dvh !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y !important;
+    box-sizing: border-box !important;
+  }
+  #menu-panel.active > * { flex-shrink: 0 !important; }
+  #menu-panel.active > :first-child { margin-top: auto !important; }
+  #menu-panel.active > :last-child { margin-bottom: auto !important; }
+}
+body:has(#menu-panel.active) { overflow: hidden !important; overscroll-behavior: none; }
