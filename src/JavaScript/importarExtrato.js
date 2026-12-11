@@ -38,7 +38,13 @@ async function lerPdf(arquivo) {
     const t = await (await pdf.getPage(p)).getTextContent();
     paginas.push(t.items.filter(i => i.str && i.str.trim()).map(i => ({ str: i.str, x: i.transform[4], y: i.transform[5], h: i.height })));
   }
-  return lerLinhasExtrato(paginas);
+  const linhas = lerLinhasExtrato(paginas);
+  if (!linhas.length && paginas.some(pg => !pg.length)) {
+    const erro = new Error('pdf-imagem');
+    erro.codigo = 'imagem';
+    throw erro;
+  }
+  return linhas;
 }
 
 // Já existe no app? (mesmo ID do Mercado Pago, ou mesmo valor/dia lançado à mão)
@@ -114,7 +120,7 @@ async function aoEscolherArquivo(e) {
   try {
     const linhas = await lerPdf(arq);
     if (!linhas.length) {
-      status.textContent = 'Não encontrei movimentações. Use o extrato em PDF do Mercado Pago.';
+      status.textContent = 'Não encontrei movimentações. Use o "Extrato de conta" em PDF do Mercado Pago.';
       itens = []; render(); return;
     }
     itens = marcarExistentes(linhas.map(classificarMovimento).map(aplicarRegras));
@@ -122,6 +128,10 @@ async function aoEscolherArquivo(e) {
     render();
   } catch (err) {
     console.error('Erro ao ler PDF:', err);
+    if (err.codigo === 'imagem') {
+      status.textContent = 'Esse PDF é só uma imagem (sem texto), então não dá para ler. No Mercado Pago, baixe o "Extrato de conta" em PDF (Seu dinheiro → Extrato), e não o resumo "Movimentações".';
+      itens = []; render(); return;
+    }
     status.textContent = 'Não consegui ler esse arquivo. Baixe o extrato em PDF direto do app do Mercado Pago.';
   }
 }
