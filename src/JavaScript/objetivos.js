@@ -4,6 +4,7 @@ import { saveUserSettings } from './services/settingsService.js';
 import { formatBRL, parseValorBR, formatarValorInput } from './utils.js';
 import { abrirConfirmacaoSimples } from './confirm.js';
 import * as Fin from './financiamento.js';
+import { resumoContrato } from './contratoImovel.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -47,6 +48,81 @@ function calcular(o) {
 const opcoesMes = (sel) => Fin.NOMES_MESES
   .map((n, i) => `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${n}</option>`).join('');
 
+const dataBR = (iso) => String(iso || '').split('-').reverse().join('/');
+const CORES_SERIE = { sinal: 'var(--warning)', mensais: 'var(--accent)', subsidio: 'var(--success)', financiamento: 'var(--info)' };
+const pctTxt = (n) => n.toFixed(2).replace('.', ',') + '%';
+
+function resumoDoContrato(o, c) {
+  if (!o.contrato) return null;
+  return resumoContrato(o.contrato, {
+    valor: Number(o.valor), saldoDevedor: c.pos.saldoDevedor, amortizado: c.pos.amortizado,
+    pagarRestante: c.pagarRestante, linhas: c.cron.linhas.map(l => ({ ym: l.ym, parcela: l.parcela, extra: l.extra }))
+  });
+}
+
+function detalheSerie(s, o, c) {
+  if (s.chave === 'sinal') return s.pago ? `Pago em ${dataBR(s.data)}` : `Vence em ${dataBR(s.data)}`;
+  if (s.chave === 'mensais') {
+    const prox = s.proxima ? ` • próxima ${Fin.formatarYm(s.proxima.ym)}: ${formatBRL(s.proxima.valor)}` : '';
+    const corr = s.correcao > 0 ? ` • estimado com correção de ${s.correcao.toLocaleString('pt-BR')}% ao ano` : '';
+    return `${s.pagas} de ${s.qtd} pagas${prox}${corr}`;
+  }
+  if (s.chave === 'subsidio') return s.pago ? `Liberado em ${dataBR(s.data)}` : `Previsto para ${dataBR(s.data)} • não sai do seu bolso`;
+  const ini = c.cron.linhas[0];
+  return `Banco • ${ini ? 'parcelas a partir de ' + Fin.formatarYm(ini.ym) : ''} • falta ${formatBRL(s.faltaValor)}`;
+}
+
+function secaoContrato(o, c, r) {
+  if (!r) return '';
+  const segmentos = r.series.map(s => {
+    const larg = r.soma > 0 ? (s.valor / r.soma) * 100 : 0;
+    const pre = s.valor > 0 ? (s.pagoValor / s.valor) * 100 : 0;
+    return `<span class="ctr-seg" style="width:${larg.toFixed(3)}%;--cor:${CORES_SERIE[s.chave]}" title="${esc(s.nome)}"><i style="width:${pre.toFixed(2)}%"></i></span>`;
+  }).join('');
+
+  const linhas = r.series.map(s => {
+    const status = s.chave === 'financiamento'
+      ? (s.faltaValor <= 0.005 ? 'Quitado' : 'Em andamento')
+      : (s.chave === 'mensais' ? (s.faltaValor <= 0.005 ? 'Quitado' : s.pagas > 0 ? 'Em andamento' : 'A começar')
+        : (s.pago ? 'Pago ✓' : 'A pagar'));
+    return `
+      <div class="ctr-linha">
+        <span class="ctr-ponto" style="background:${CORES_SERIE[s.chave]}"></span>
+        <div class="ctr-info">
+          <strong>${esc(s.nome)}</strong>
+          <small>${esc(detalheSerie(s, o, c))}</small>
+        </div>
+        <div class="ctr-valores">
+          <strong>${formatBRL(s.valor)}</strong>
+          <small>${r.soma > 0 ? pctTxt((s.valor / r.soma) * 100) : ''} • ${status}</small>
+        </div>
+      </div>`;
+  }).join('');
+
+  const nota = Math.abs(r.diferenca) >= 0.5
+    ? `<p class="obj-dica ctr-aviso">A soma das partes (${formatBRL(r.soma)}) difere do valor do contrato (${formatBRL(r.total)}) em ${formatBRL(Math.abs(r.diferenca))}. Confira os valores cadastrados.</p>` : '';
+
+  return `
+    <section class="ctr">
+      <div class="ctr-topo">
+        <span class="obj-hero-rotulo">📋 Contrato do apartamento</span>
+        <strong class="ctr-total">${formatBRL(r.total)}</strong>
+      </div>
+      <div class="ctr-barra" role="img" aria-label="Divisão do contrato">${segmentos}</div>
+      <div class="ctr-resumo">
+        <div><small>Já pago</small><strong class="obj-ok">${formatBRL(r.pago)}</strong><em>${pctTxt(r.percentualPago)} do contrato</em></div>
+        <div><small>Falta pagar</small><strong>${formatBRL(r.falta)}</strong><em>inclui o subsídio</em></div>
+      </div>
+      <div class="ctr-series">${linhas}</div>
+      <div class="obj-kpi obj-kpi--largo ctr-bolso">
+        <small>Do seu bolso até o fim</small>
+        <strong>${formatBRL(r.seuBolso)}</strong>
+        <em>mensais que faltam + todas as parcelas do banco, já com os juros</em>
+      </div>
+      ${nota}
+    </section>`;
+}
+
 function cardObjetivo(o) {
   const c = calcular(o);
   const { pos, cron } = c;
@@ -55,6 +131,7 @@ function cardObjetivo(o) {
   const prox = pos.proxima;
   const efetiva = Fin.taxaEfetivaAnual(o.taxaAnual, o.taxaTipo);
   const patrimonio = Number(o.valorImovel) > 0 ? Number(o.valorImovel) - pos.saldoDevedor : null;
+  const rc = resumoDoContrato(o, c);
 
   return `
   <article class="obj-card" data-obj="${esc(o.id)}">
@@ -72,8 +149,17 @@ function cardObjetivo(o) {
       </div>
     </header>
 
+    ${secaoContrato(o, c, rc)}
+
+    ${rc ? `
+    <section class="obj-grafico">
+      <h4>Quanto sai por mês (próximos 24 meses)</h4>
+      <div class="obj-canvas"><canvas id="obj-mes-${esc(o.id)}"></canvas></div>
+      <p class="obj-dica">Mensais da obra somadas à parcela do banco. O subsídio é pago pelo governo e não entra aqui.</p>
+    </section>` : ''}
+
     <section class="obj-hero">
-      <span class="obj-hero-rotulo">${quitado ? 'Financiamento quitado 🎉' : 'Falta pagar (saldo devedor)'}</span>
+      <span class="obj-hero-rotulo">${quitado ? 'Financiamento quitado 🎉' : (rc ? 'Financiamento do banco • falta pagar' : 'Falta pagar (saldo devedor)')}</span>
       <strong class="obj-hero-valor">${formatBRL(pos.saldoDevedor)}</strong>
       <div class="obj-barra" role="progressbar" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100">
         <span style="width:${pct.toFixed(2)}%"></span>
@@ -238,6 +324,7 @@ function desenharGraficos(o) {
   const id = o.id;
   graficos[id]?.saldo?.destroy();
   graficos[id]?.anos?.destroy();
+  graficos[id]?.mes?.destroy();
   graficos[id] = {};
 
   const cSaldo = document.getElementById(`obj-saldo-${id}`);
@@ -276,6 +363,23 @@ function desenharGraficos(o) {
       scales: { ...opcoesBase().scales, x: { ...opcoesBase().scales.x, stacked: true, ticks: { ...opcoesBase().scales.x.ticks, maxTicksLimit: 8 } }, y: { ...opcoesBase().scales.y, stacked: true } }
     }
   });
+
+  const rc = resumoDoContrato(o, c);
+  const cMes = document.getElementById(`obj-mes-${id}`);
+  if (rc && cMes) {
+    const base = opcoesBase();
+    graficos[id].mes = new Chart(cMes, {
+      type: 'bar',
+      data: {
+        labels: rc.meses.map(m => Fin.formatarYm(m.ym)),
+        datasets: [
+          { label: 'Mensais da obra', data: rc.meses.map(m => m.mensais), backgroundColor: accent, borderRadius: 4 },
+          { label: 'Parcela do banco', data: rc.meses.map(m => m.banco), backgroundColor: cor('--info', '#5B9BFF'), borderRadius: 4 }
+        ]
+      },
+      options: { ...base, scales: { ...base.scales, x: { ...base.scales.x, stacked: true, ticks: { ...base.scales.x.ticks, maxTicksLimit: 5, callback(v) { return String(this.getLabelForValue(v)); } } }, y: { ...base.scales.y, stacked: true } } }
+    });
+  }
 
   renderSimulacao(o);
 }
@@ -409,7 +513,7 @@ export function renderObjetivos() {
   const el = document.getElementById('obj-lista');
   if (!el) return;
 
-  Object.values(graficos).forEach(g => { g?.saldo?.destroy(); g?.anos?.destroy(); });
+  Object.values(graficos).forEach(g => { g?.saldo?.destroy(); g?.anos?.destroy(); g?.mes?.destroy(); });
 
   if (!lista().length) {
     el.innerHTML = `
@@ -449,6 +553,19 @@ window.abrirNovoObjetivo = function (id = null) {
   campo('obj-seguro').value = o?.seguroMensal ? formatarValorInput(o.seguroMensal) : '';
   campo('obj-imovel').value = o?.valorImovel ? formatarValorInput(o.valorImovel) : '';
 
+  const k = o?.contrato || {};
+  const dinheiro = (v) => (v > 0 ? formatarValorInput(v) : '');
+  campo('obj-c-total').value = dinheiro(k.total);
+  campo('obj-c-sinal-valor').value = dinheiro(k.sinal?.valor);
+  campo('obj-c-sinal-data').value = k.sinal?.data || '';
+  campo('obj-c-mens-valor').value = dinheiro(k.mensais?.valor);
+  campo('obj-c-mens-qtd').value = k.mensais?.qtd || '';
+  campo('obj-c-mens-inicio').value = k.mensais?.inicio || '';
+  campo('obj-c-mens-corr').value = k.mensais?.correcao ? String(k.mensais.correcao).replace('.', ',') : '';
+  campo('obj-c-sub-valor').value = dinheiro(k.subsidio?.valor);
+  campo('obj-c-sub-data').value = k.subsidio?.data || '';
+  campo('obj-contrato-det').open = !!o?.contrato;
+
   modal.classList.add('active');
   document.body.classList.add('modal-open');
   document.getElementById('menu-panel')?.classList.remove('active');
@@ -472,6 +589,30 @@ window.salvarObjetivo = async function () {
     seguroMensal: parseValorBR(campo('obj-seguro').value),
     valorImovel: parseValorBR(campo('obj-imovel').value)
   };
+
+  // contrato com a construtora (opcional)
+  const k = {
+    total: parseValorBR(campo('obj-c-total').value),
+    sinal: { valor: parseValorBR(campo('obj-c-sinal-valor').value), data: campo('obj-c-sinal-data').value },
+    mensais: {
+      valor: parseValorBR(campo('obj-c-mens-valor').value),
+      qtd: Math.round(Number(campo('obj-c-mens-qtd').value)) || 0,
+      inicio: campo('obj-c-mens-inicio').value,
+      correcao: parseValorBR(campo('obj-c-mens-corr').value)
+    },
+    subsidio: { valor: parseValorBR(campo('obj-c-sub-valor').value), data: campo('obj-c-sub-data').value }
+  };
+  const temContrato = k.total > 0 || k.sinal.valor > 0 || k.mensais.valor > 0 || k.subsidio.valor > 0;
+  const incompleto = (k.sinal.valor > 0 && !k.sinal.data) || (k.subsidio.valor > 0 && !k.subsidio.data)
+    || (k.mensais.valor > 0 && (!k.mensais.qtd || !k.mensais.inicio));
+  if (temContrato && incompleto) {
+    window.showToast?.({
+      type: 'error', title: 'Contrato incompleto',
+      message: 'Informe a data do sinal e do subsídio, e a quantidade e o primeiro vencimento das mensais.'
+    });
+    return;
+  }
+  dados.contrato = temContrato ? k : null;
 
   if (!(dados.valor > 0) || !(dados.prazo >= 1 && dados.prazo <= 480) || dados.taxaAnual < 0 || !dados.primeiraParcela) {
     window.showToast?.({

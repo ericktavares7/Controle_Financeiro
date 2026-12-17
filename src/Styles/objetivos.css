@@ -137,3 +137,30 @@ body.light-mode .obj-tile { background: #fff; }
 .obj-comp-col em{font-style:normal;font-size:.75rem;color:var(--txt-secundario)}
 .obj-comp-dif{grid-column:1/-1;text-align:center;margin:2px 0 0}
 @media(max-width:560px){.obj-comp-col strong{font-size:.98rem}}
+
+/* Contrato do apartamento */
+.ctr { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; border: 1px solid var(--border-color); background: rgba(127,127,127,.06); }
+.ctr-topo { display: flex; flex-direction: column; gap: 4px; }
+.ctr-total { font-family: var(--font-title); font-size: clamp(28px, 8vw, 40px); line-height: 1.05; }
+.ctr-barra { display: flex; height: 16px; border-radius: 999px; overflow: hidden; gap: 2px; background: rgba(127,127,127,.15); }
+.ctr-seg { position: relative; display: block; height: 100%; min-width: 4px; background: color-mix(in srgb, var(--cor) 28%, transparent); }
+.ctr-seg i { position: absolute; inset: 0 auto 0 0; background: var(--cor); }
+.ctr-resumo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ctr-resumo > div { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: rgba(127,127,127,.1); min-width: 0; }
+.ctr-resumo small, .ctr-resumo em { font-size: 11px; color: var(--txt-secundario); font-style: normal; }
+.ctr-resumo strong { font-size: clamp(13px, 4vw, 19px); white-space: nowrap; }
+.obj-ok { color: var(--success); }
+.ctr-series { display: flex; flex-direction: column; gap: 4px; }
+.ctr-linha { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border-color); }
+.ctr-linha:first-child { border-top: none; }
+.ctr-ponto { width: 12px; height: 12px; border-radius: 50%; flex: none; margin-top: 4px; }
+.ctr-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ctr-info strong { font-size: 14px; }
+.ctr-info small, .ctr-valores small { font-size: 11px; color: var(--txt-secundario); line-height: 1.35; }
+.ctr-valores { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; flex: none; }
+.ctr-valores strong { font-size: 14px; white-space: nowrap; }
+.ctr-aviso { color: var(--warning); }
+.obj-det { margin-top: 12px; border: 1px solid var(--border-color); border-radius: 16px; padding: 10px 14px; }
+.obj-det summary { cursor: pointer; font-weight: 700; }
+.obj-det summary small { font-weight: 400; color: var(--txt-secundario); margin-left: 6px; }
+.obj-det .rf-form { margin-top: 8px; }
