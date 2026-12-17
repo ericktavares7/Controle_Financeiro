@@ -448,14 +448,32 @@
           <label class="rf-label">Primeiro vencimento das mensais
             <input id="obj-c-mens-inicio" type="date">
           </label>
-          <label class="rf-label">Correção estimada das mensais (% ao ano) <small>opcional</small>
+          <label class="rf-label">Correção estimada das mensais, INCC/IGP-M (% ao ano) <small>opcional</small>
             <input id="obj-c-mens-corr" type="text" inputmode="decimal" placeholder="Ex.: 5 (as parcelas variáveis sobem com o índice)">
+          </label>
+          <label class="rf-label">Previsão de entrega / habite-se
+            <input id="obj-c-entrega" type="month">
+          </label>
+          <label class="rf-label">Juros das mensais depois da entrega (% ao mês)
+            <input id="obj-c-jpos" type="text" inputmode="decimal" placeholder="Contrato: 1 (IGP-M + 1% ao mês)">
           </label>
           <label class="rf-label">Subsídio (R$)
             <input id="obj-c-sub-valor" type="text" inputmode="decimal" placeholder="Ex.: 20.000,00">
           </label>
           <label class="rf-label">Data do subsídio
             <input id="obj-c-sub-data" type="date">
+          </label>
+          <label class="rf-label">Vencimento da parcela do financiamento
+            <input id="obj-c-fin-data" type="date">
+          </label>
+          <label class="rf-label">Juros de obra estimados (R$ por mês) <small>opcional</small>
+            <input id="obj-c-obra" type="text" inputmode="decimal" placeholder="Pergunte ao gerente do banco">
+          </label>
+          <label class="rf-label">Comissão de corretagem (R$) <small>opcional</small>
+            <input id="obj-c-corret" type="text" inputmode="decimal" placeholder="Ex.: 11.876,00">
+          </label>
+          <label class="rf-label">A corretagem já foi paga?
+            <select id="obj-c-corret-paga"><option value="nao">Ainda não</option><option value="sim">Sim, já paguei</option></select>
           </label>
         </div>
       </details>

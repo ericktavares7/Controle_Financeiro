@@ -65,7 +65,8 @@ function detalheSerie(s, o, c) {
   if (s.chave === 'mensais') {
     const prox = s.proxima ? ` • próxima ${Fin.formatarYm(s.proxima.ym)}: ${formatBRL(s.proxima.valor)}` : '';
     const corr = s.correcao > 0 ? ` • estimado com correção de ${s.correcao.toLocaleString('pt-BR')}% ao ano` : '';
-    return `${s.pagas} de ${s.qtd} pagas${prox}${corr}`;
+    const juros = s.jurosPos > 0 ? ` • inclui ${formatBRL(s.jurosPos)} de juros depois da entrega (estimativa)` : '';
+    return `${s.pagas} de ${s.qtd} pagas${prox}${corr}${juros}`;
   }
   if (s.chave === 'subsidio') return s.pago ? `Liberado em ${dataBR(s.data)}` : `Previsto para ${dataBR(s.data)} • não sai do seu bolso`;
   const ini = c.cron.linhas[0];
@@ -114,10 +115,25 @@ function secaoContrato(o, c, r) {
         <div><small>Falta pagar</small><strong>${formatBRL(r.falta)}</strong><em>inclui o subsídio</em></div>
       </div>
       <div class="ctr-series">${linhas}</div>
+      ${r.extras.length ? `
+      <div class="ctr-extras">
+        <span class="obj-hero-rotulo">Custos fora do preço do contrato</span>
+        ${r.extras.map(e => `
+        <div class="ctr-linha">
+          <span class="ctr-ponto" style="background:${e.chave === 'obra' ? 'var(--danger)' : 'var(--warning)'}"></span>
+          <div class="ctr-info">
+            <strong>${esc(e.nome)}</strong>
+            <small>${e.chave === 'obra'
+              ? `${e.n} meses até a entrega • falta ${formatBRL(e.faltaValor)}`
+              : (e.paga ? 'Já paga ✓' : 'Ainda não paga')}</small>
+          </div>
+          <div class="ctr-valores"><strong>${formatBRL(e.valor)}</strong></div>
+        </div>`).join('')}
+      </div>` : ''}
       <div class="obj-kpi obj-kpi--largo ctr-bolso">
         <small>Do seu bolso até o fim</small>
         <strong>${formatBRL(r.seuBolso)}</strong>
-        <em>mensais que faltam + todas as parcelas do banco, já com os juros</em>
+        <em>mensais que faltam${r.extras.length ? ' + custos extras' : ''} + todas as parcelas do banco, já com os juros${r.estimado ? ' (valores estimados)' : ''}</em>
       </div>
       ${nota}
     </section>`;
@@ -155,7 +171,7 @@ function cardObjetivo(o) {
     <section class="obj-grafico">
       <h4>Quanto sai por mês (próximos 24 meses)</h4>
       <div class="obj-canvas"><canvas id="obj-mes-${esc(o.id)}"></canvas></div>
-      <p class="obj-dica">Mensais da obra somadas à parcela do banco. O subsídio é pago pelo governo e não entra aqui.</p>
+      <p class="obj-dica">Mensais da obra, juros de obra e parcela do banco. O subsídio é pago pelo governo e não entra aqui.</p>
     </section>` : ''}
 
     <section class="obj-hero">
@@ -374,6 +390,7 @@ function desenharGraficos(o) {
         labels: rc.meses.map(m => Fin.formatarYm(m.ym)),
         datasets: [
           { label: 'Mensais da obra', data: rc.meses.map(m => m.mensais), backgroundColor: accent, borderRadius: 4 },
+          { label: 'Juros de obra', data: rc.meses.map(m => m.obra), backgroundColor: cor('--warning', '#F5A524'), borderRadius: 4 },
           { label: 'Parcela do banco', data: rc.meses.map(m => m.banco), backgroundColor: cor('--info', '#5B9BFF'), borderRadius: 4 }
         ]
       },
@@ -564,6 +581,12 @@ window.abrirNovoObjetivo = function (id = null) {
   campo('obj-c-mens-corr').value = k.mensais?.correcao ? String(k.mensais.correcao).replace('.', ',') : '';
   campo('obj-c-sub-valor').value = dinheiro(k.subsidio?.valor);
   campo('obj-c-sub-data').value = k.subsidio?.data || '';
+  campo('obj-c-entrega').value = k.entrega || '';
+  campo('obj-c-jpos').value = k.jurosPos != null ? String(k.jurosPos).replace('.', ',') : (o?.contrato ? '' : '1');
+  campo('obj-c-fin-data').value = k.financiamentoData || '';
+  campo('obj-c-obra').value = dinheiro(k.obra);
+  campo('obj-c-corret').value = dinheiro(k.corretagem?.valor);
+  campo('obj-c-corret-paga').value = k.corretagem?.paga ? 'sim' : 'nao';
   campo('obj-contrato-det').open = !!o?.contrato;
 
   modal.classList.add('active');
@@ -600,11 +623,23 @@ window.salvarObjetivo = async function () {
       inicio: campo('obj-c-mens-inicio').value,
       correcao: parseValorBR(campo('obj-c-mens-corr').value)
     },
-    subsidio: { valor: parseValorBR(campo('obj-c-sub-valor').value), data: campo('obj-c-sub-data').value }
+    subsidio: { valor: parseValorBR(campo('obj-c-sub-valor').value), data: campo('obj-c-sub-data').value },
+    entrega: campo('obj-c-entrega').value,
+    jurosPos: parseValorBR(campo('obj-c-jpos').value),
+    financiamentoData: campo('obj-c-fin-data').value,
+    obra: parseValorBR(campo('obj-c-obra').value),
+    corretagem: { valor: parseValorBR(campo('obj-c-corret').value), paga: campo('obj-c-corret-paga').value === 'sim' }
   };
-  const temContrato = k.total > 0 || k.sinal.valor > 0 || k.mensais.valor > 0 || k.subsidio.valor > 0;
+  const temContrato = k.total > 0 || k.sinal.valor > 0 || k.mensais.valor > 0 || k.subsidio.valor > 0 || k.corretagem.valor > 0;
   const incompleto = (k.sinal.valor > 0 && !k.sinal.data) || (k.subsidio.valor > 0 && !k.subsidio.data)
     || (k.mensais.valor > 0 && (!k.mensais.qtd || !k.mensais.inicio));
+  if (temContrato && k.obra > 0 && (!k.entrega || !k.financiamentoData)) {
+    window.showToast?.({
+      type: 'error', title: 'Juros de obra',
+      message: 'Para calcular os juros de obra, informe a previsão de entrega e o vencimento do financiamento.'
+    });
+    return;
+  }
   if (temContrato && incompleto) {
     window.showToast?.({
       type: 'error', title: 'Contrato incompleto',
