@@ -425,6 +425,40 @@
           <input id="obj-imovel" type="text" inputmode="decimal" placeholder="Ex.: 380.000,00">
         </label>
       </div>
+
+      <details id="obj-contrato-det" class="obj-det">
+        <summary>📋 Contrato com a construtora <small>opcional</small></summary>
+        <p class="rf-ajuda">Se o contrato tem sinal, mensais e subsídio além do financiamento, preencha aqui. O financiamento acima deve ser só a parte do banco.</p>
+        <div class="rf-form">
+          <label class="rf-label">Valor total do contrato (R$)
+            <input id="obj-c-total" type="text" inputmode="decimal" placeholder="Ex.: 246.900,25">
+          </label>
+          <label class="rf-label">Sinal (R$)
+            <input id="obj-c-sinal-valor" type="text" inputmode="decimal" placeholder="Ex.: 1.000,00">
+          </label>
+          <label class="rf-label">Vencimento do sinal
+            <input id="obj-c-sinal-data" type="date">
+          </label>
+          <label class="rf-label">Valor de cada mensal (R$)
+            <input id="obj-c-mens-valor" type="text" inputmode="decimal" placeholder="Ex.: 920,45">
+          </label>
+          <label class="rf-label">Quantidade de mensais
+            <input id="obj-c-mens-qtd" type="number" min="1" max="240" inputmode="numeric" placeholder="Ex.: 60">
+          </label>
+          <label class="rf-label">Primeiro vencimento das mensais
+            <input id="obj-c-mens-inicio" type="date">
+          </label>
+          <label class="rf-label">Correção estimada das mensais (% ao ano) <small>opcional</small>
+            <input id="obj-c-mens-corr" type="text" inputmode="decimal" placeholder="Ex.: 5 (as parcelas variáveis sobem com o índice)">
+          </label>
+          <label class="rf-label">Subsídio (R$)
+            <input id="obj-c-sub-valor" type="text" inputmode="decimal" placeholder="Ex.: 20.000,00">
+          </label>
+          <label class="rf-label">Data do subsídio
+            <input id="obj-c-sub-data" type="date">
+          </label>
+        </div>
+      </details>
       <div class="rf-actions">
         <button type="button" class="btn-cancelar" onclick="fecharModalObjetivo()">Cancelar</button>
         <button type="button" class="btn-salvar" onclick="salvarObjetivo()">Salvar</button>
