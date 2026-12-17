@@ -164,3 +164,4 @@ body.light-mode .obj-tile { background: #fff; }
 .obj-det summary { cursor: pointer; font-weight: 700; }
 .obj-det summary small { font-weight: 400; color: var(--txt-secundario); margin-left: 6px; }
 .obj-det .rf-form { margin-top: 8px; }
+.ctr-extras { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
